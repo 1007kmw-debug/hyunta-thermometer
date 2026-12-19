@@ -152,6 +152,9 @@ function fixture(t) {
       async match(k) {
         return cache.get(k.url)?.clone();
       },
+      async delete(k) {
+        return cache.delete(k.url);
+      },
     },
   };
   const env = { DB, HASH_SALT_SECRET: "local", ALLOWED_ORIGINS: "https://a.test, https://b.test" };
@@ -364,4 +367,63 @@ test("write limit is independent of token and expires", async (t) => {
   assert.equal(denied.data.error, "RATE_LIMITED");
   t.mock.timers.tick(120000);
   assert.equal((await vote()).status, 200);
+});
+
+test("POST /api/vote and /api/reason invalidate state cache safely", async (t) => {
+  const { call, vote, cache } = fixture(t);
+  assert.equal((await call("state")).data.national.totalVotes, 0);
+  assert.equal(cache.size, 1);
+
+  const voteRes = await vote({ mood: "burn", reasonTag: null });
+  assert.equal(voteRes.status, 200);
+  assert.equal(cache.size, 0);
+  const afterVote = (await call("state")).data;
+  assert.equal(afterVote.national.totalVotes, 1);
+  assert.equal(afterVote.national.topReason, null);
+  assert.equal(cache.size, 1);
+
+  const reasonRes = await call("reason", { voteId: voteRes.data.voteId, reasonTag: "work" });
+  assert.equal(reasonRes.status, 200);
+  assert.equal(cache.size, 0);
+  const afterReason = (await call("state")).data;
+  assert.equal(afterReason.national.topReason, "work");
+
+  // Cache delete failures must not break vote responses
+  globalThis.caches.default.delete = async () => {
+    throw new Error("cache down");
+  };
+  const resilientVote = await vote({ anonToken: "user-2", mood: "ok" });
+  assert.equal(resilientVote.status, 200);
+});
+
+test("missing or empty ALLOWED_ORIGINS returns CONFIG_ERROR instead of 500 INTERNAL_ERROR", async (t) => {
+  const { call, env } = fixture(t);
+  env.ALLOWED_ORIGINS = "";
+  const emptyRes = await call("state", undefined, { origin: "https://a.test" });
+  assert.equal(emptyRes.status, 500);
+  assert.equal(emptyRes.data.error, "CONFIG_ERROR");
+
+  delete env.ALLOWED_ORIGINS;
+  const missingRes = await call("state", undefined, { origin: "https://a.test" });
+  assert.equal(missingRes.status, 500);
+  assert.equal(missingRes.data.error, "CONFIG_ERROR");
+});
+
+test("hottestRegion excludes s_* districts and avoids double-counting seoul vs s_*", () => {
+  const onlySeoulDistrict = aggregate([row("s_gangnam", "burn", 10)], now);
+  assert.equal(onlySeoulDistrict.hottestRegion, null);
+  assert.equal(onlySeoulDistrict.national.totalVotes, 10);
+  assert.deepEqual(onlySeoulDistrict.provinces["서울특별시"], { avgTemp: 98, votes: 10 });
+  assert.equal(city(onlySeoulDistrict, "seoul").isFallback, true);
+  assert.equal(city(onlySeoulDistrict, "seoul").adjustedTemp, 98);
+
+  const mixed = aggregate([row("s_gangnam", "burn", 10), row("busan", "hold", 5)], now);
+  assert.equal(mixed.hottestRegion.code, "busan");
+  assert.equal(mixed.national.totalVotes, 15);
+  assert.deepEqual(mixed.provinces["서울특별시"], { avgTemp: 98, votes: 10 });
+
+  const seoulAndDistrict = aggregate([row("seoul", "ok", 5), row("s_mapo", "burn", 5)], now);
+  assert.equal(seoulAndDistrict.national.totalVotes, 10);
+  assert.deepEqual(seoulAndDistrict.provinces["서울특별시"], { avgTemp: 56.5, votes: 10 });
+  assert.equal(seoulAndDistrict.hottestRegion.code, "seoul");
 });

@@ -1,0 +1,42 @@
+:root {
+  --bg-page: #F2F4F6;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F9FAFB;
+  --bg-chip: #F2F4F6;
+  --text-primary: #191F28;
+  --text-secondary: #4E5968;
+  --text-caption: #8B95A1;
+  --accent: #3182F6;
+  --accent-soft: #E8F3FF;
+  --border: #E5E8EB;
+  --shadow-card: 0 2px 12px rgba(25, 31, 40, 0.05);
+  --shadow-phone: 0 24px 64px rgba(25, 31, 40, 0.14), 0 0 0 1px rgba(25, 31, 40, 0.06);
+  --radius-lg: 24px;
+  --radius-md: 20px;
+  --radius-sm: 14px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+
+button, input, select {
+  font-family: inherit;
+}

@@ -5,7 +5,7 @@ import { provinces, suggestRegion } from "./regions.ts";
 export interface Env {
   DB: D1Database;
   HASH_SALT_SECRET: string;
-  ALLOWED_ORIGINS: string;
+  ALLOWED_ORIGINS?: string;
   WINDOW_HOURS?: string;
 }
 
@@ -25,9 +25,12 @@ function validVote(b: Record<string, unknown>): b is Record<string, unknown> & V
   );
 }
 
+const stateCacheKey = (url: URL, hours: number) =>
+  new Request(new URL("/api/state?window=" + hours, url.origin));
+
 async function sharedState(url: URL, env: Env, now: number, hours: number) {
   const cache = caches.default;
-  const key = new Request(new URL("/api/state?window=" + hours, url.origin));
+  const key = stateCacheKey(url, hours);
   const hit = await cache.match(key);
   if (hit) return hit.json<Awaited<ReturnType<typeof snapshot>>>();
   const state = await snapshot(env.DB, now, hours);
@@ -38,6 +41,14 @@ async function sharedState(url: URL, env: Env, now: number, hours: number) {
     )
     .catch(() => console.warn("State cache write failed"));
   return state;
+}
+
+async function invalidateStateCache(url: URL, hours: number) {
+  try {
+    await caches.default?.delete?.(stateCacheKey(url, hours));
+  } catch {
+    console.warn("State cache delete failed");
+  }
 }
 
 const messages = {
@@ -59,13 +70,14 @@ export default {
     const fail = (status: number, error: keyof typeof messages) =>
       json({ ok: false, error, message: messages[error] }, status);
     if (origin !== null) {
-      if (
-        !origin ||
-        !env.ALLOWED_ORIGINS.split(",")
-          .map((s) => s.trim())
-          .includes(origin)
-      )
-        return fail(403, "FORBIDDEN");
+      const allowed =
+        typeof env.ALLOWED_ORIGINS === "string"
+          ? env.ALLOWED_ORIGINS.split(",")
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [];
+      if (!allowed.length) return fail(500, "CONFIG_ERROR");
+      if (!origin || !allowed.includes(origin)) return fail(403, "FORBIDDEN");
       headers.set("Access-Control-Allow-Origin", origin);
     }
     if (request.method === "OPTIONS") {
@@ -115,7 +127,9 @@ export default {
         )
           .bind(reasonTag, voteId, anonToken ?? null, hash)
           .first();
-        return result ? json({ ok: true, reasonTag }) : fail(403, "FORBIDDEN");
+        if (!result) return fail(403, "FORBIDDEN");
+        await invalidateStateCache(url, hours);
+        return json({ ok: true, reasonTag });
       }
 
       if (!validVote(body)) return fail(400, "INVALID_INPUT");
@@ -129,6 +143,7 @@ export default {
           },
           429,
         );
+      await invalidateStateCache(url, hours);
       const { national: stateSummary } = await snapshot(env.DB, now, hours);
       return json({ ok: true, ...saved, stateSummary });
     } catch {

@@ -106,7 +106,7 @@ export function aggregate(rows: Vote[], now: number, hours = WINDOW_HOURS, recen
     };
   });
   const hot = stats
-    .filter((r) => !r.isFallback)
+    .filter((r) => !r.isFallback && !r.code.startsWith("s_"))
     .sort((a, b) => b.adjustedTemp! - a.adjustedTemp! || b.votes - a.votes)[0];
   const hottestRegion = hot
     ? {
