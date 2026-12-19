@@ -1,0 +1,3630 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>지금 현타 온도계 v2 · 앱인토스 UI 시안</title>
+  <!-- Pretendard CDN -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg-page: #F2F4F6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F9FAFB;
+      --bg-chip: #F2F4F6;
+      --text-primary: #191F28;
+      --text-secondary: #4E5968;
+      --text-caption: #8B95A1;
+      --accent: #3182F6;
+      --accent-soft: #E8F3FF;
+      --border: #E5E8EB;
+      --shadow-card: 0 2px 12px rgba(25, 31, 40, 0.05);
+      --shadow-phone: 0 24px 64px rgba(25, 31, 40, 0.14), 0 0 0 1px rgba(25, 31, 40, 0.06);
+      --radius-lg: 24px;
+      --radius-md: 20px;
+      --radius-sm: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* ===== 데스크톱 시안 검토 레이아웃 ===== */
+    .workspace {
+      display: flex;
+      min-height: 100dvh;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 28px;
+      padding: 24px 20px;
+    }
+
+    .review-panel {
+      width: 316px;
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 18px 18px 20px;
+      box-shadow: var(--shadow-card);
+      position: sticky;
+      top: 20px;
+      border: 1px solid rgba(25, 31, 40, 0.05);
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
+    }
+
+    .review-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .review-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .sample-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .ctrl-group {
+      margin-bottom: 14px;
+    }
+
+    .ctrl-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-caption);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .ctrl-grid.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border-radius: 12px;
+      padding: 8px 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .ctrl-btn:hover {
+      background: #EDF0F4;
+      color: var(--text-primary);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ctrl-btn.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #FFFFFF;
+    }
+
+    .ctrl-btn.blue.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .ctrl-btn.danger.active {
+      background: #F04452;
+      border-color: #F04452;
+      color: #FFFFFF;
+    }
+
+    .ctrl-select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .review-note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      font-size: 11px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    /* ===== 스마트폰 프레임 (390px) ===== */
+    .phone-stage {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      flex: 0 0 auto;
+    }
+
+    .phone-frame {
+      width: 390px;
+      height: 828px;
+      max-height: calc(100dvh - 48px);
+      background: var(--bg-page);
+      border-radius: 44px;
+      box-shadow: var(--shadow-phone);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border: 6px solid #191F28;
+    }
+
+    /* 앱인토스 기본 상단 바 */
+    .ait-topbar {
+      height: calc(52px + var(--safe-top));
+      padding: var(--safe-top) 12px 0;
+      background: #FFFFFF;
+      border-bottom: 1px solid rgba(25, 31, 40, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .ait-topbar-left,
+    .ait-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      min-width: 72px;
+    }
+
+    .ait-topbar-right {
+      justify-content: flex-end;
+    }
+
+    .ait-icon-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .ait-icon-btn:hover {
+      background: var(--bg-page);
+    }
+
+    .ait-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .ait-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 앱 내부 스크롤 영역 */
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+      background: var(--bg-page);
+    }
+
+    .app-scroll::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100%;
+      flex-direction: column;
+      animation: screenIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== 화면 1: 초단순 1탭 투표 ===== */
+    .vote-screen {
+      padding: 20px 20px calc(24px + var(--safe-bottom));
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 52%, #F2F4F6 100%);
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .live-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-page);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #F04452;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 2px solid #F04452;
+      opacity: 0.6;
+      animation: pulseRing 1.6s infinite ease-out;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.7); opacity: 0.7; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    .date-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .vote-headline {
+      font-size: 27px;
+      line-height: 1.28;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin: 0 0 8px;
+      white-space: pre-line;
+    }
+
+    .vote-sub {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* 미니 반응형 온도계 */
+    .mini-thermo-card {
+      margin-top: 18px;
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 12px 14px;
+      border: 1px solid rgba(25, 31, 40, 0.05);
+      box-shadow: 0 2px 10px rgba(25, 31, 40, 0.04);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .thermo-track-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .thermo-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .thermo-temp-readout {
+      font-size: 13px;
+      font-weight: 800;
+      transition: color 0.2s ease;
+    }
+
+    .thermo-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #EDF0F4;
+      overflow: hidden;
+    }
+
+    .thermo-fill {
+      height: 100%;
+      width: 68%;
+      border-radius: 999px;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease;
+    }
+
+    /* 투표 버튼 그리드 */
+    .vote-buttons-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .vote-buttons-3 {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .vote-card {
+      border: 1.5px solid rgba(25, 31, 40, 0.06);
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 20px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(25, 31, 40, 0.05);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+      min-height: 146px;
+    }
+
+    .vote-buttons-3 .vote-card {
+      flex-direction: row;
+      justify-content: space-between;
+      min-height: 82px;
+      padding: 16px 20px;
+    }
+
+    .vote-buttons-3 .vote-card-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .vote-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(25, 31, 40, 0.08);
+    }
+
+    .vote-card:active {
+      transform: scale(0.97);
+    }
+
+    .vote-card.selected {
+      border-color: var(--btn-color, var(--accent));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--btn-color, var(--accent)) 18%, transparent);
+    }
+
+    .vote-emoji {
+      font-size: 38px;
+      line-height: 1;
+    }
+
+    .vote-buttons-3 .vote-emoji {
+      font-size: 32px;
+    }
+
+    .vote-label {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      text-align: center;
+    }
+
+    .vote-sub-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-caption);
+      margin-top: -3px;
+    }
+
+    .vote-temp-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+    }
+
+    .vote-footer {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sim-disclaimer {
+      font-size: 11px;
+      color: var(--text-caption);
+      font-weight: 500;
+    }
+
+    .link-subtle {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 8px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* ===== 화면 2: 결과 + 신뢰도 + 지도 ===== */
+    .result-screen {
+      padding: 12px 16px calc(92px + var(--safe-bottom));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(25, 31, 40, 0.04);
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .sim-mini-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .gauge-svg {
+      width: 100%;
+      max-width: 244px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .gauge-number {
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-top: -42px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 1px;
+    }
+
+    .gauge-unit {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .hero-summary {
+      text-align: center;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      margin: 2px 0 4px;
+    }
+
+    .hero-meta-line {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-caption);
+      margin: 0 0 8px;
+    }
+
+    .hero-sub {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0 0 12px;
+    }
+
+    /* 스파크라인 박스 */
+    .sparkline-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .sparkline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .sparkline-delta {
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .my-vote-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .my-vote-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    .verified-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: #E8F8F0;
+      color: #0B875B;
+    }
+
+    .re-vote-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* 선택형 이유 태그 4종 */
+    .reason-tag-box {
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .reason-tag-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .reason-skip-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-caption);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .reason-chips {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .reason-chip {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 8px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .reason-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #1B64DA;
+      font-weight: 700;
+    }
+
+    .stacked-bar {
+      display: flex;
+      height: 11px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #EDF0F4;
+      gap: 2px;
+      margin-bottom: 9px;
+    }
+
+    .stacked-seg {
+      height: 100%;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 2px;
+    }
+
+    .stacked-legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 10px;
+    }
+
+    .stacked-legend.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .legend-pct {
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    /* 지도 카드 */
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--bg-page);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(25, 31, 40, 0.08);
+    }
+
+    .map-canvas-box {
+      position: relative;
+      background: linear-gradient(180deg, #F5F8FC 0%, #EEF3F8 100%);
+      border-radius: 18px;
+      padding: 8px;
+      border: 1px solid rgba(49, 130, 246, 0.08);
+      overflow: hidden;
+    }
+
+    .map-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      transition: transform 0.25s ease;
+    }
+
+    .map-cell {
+      cursor: pointer;
+      transition: fill-opacity 0.18s ease, stroke-width 0.16s ease, filter 0.16s ease;
+    }
+
+    .map-cell:hover {
+      filter: brightness(0.95);
+    }
+
+    .map-back-btn {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(25, 31, 40, 0.12);
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    .map-hint-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(25, 31, 40, 0.72);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .spike-alert-bar {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #FFF0F1;
+      border: 1px solid #FECDD3;
+      color: #BE123C;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .spike-alert-bar.show {
+      display: flex;
+    }
+
+    /* 실시간 익명 1줄 티커 */
+    .live-ticker-bar {
+      margin-top: 10px;
+      background: #F4F6FA;
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .ticker-badge {
+      font-size: 10px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: #191F28;
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .ticker-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      animation: tickerFade 0.3s ease;
+    }
+
+    @keyframes tickerFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 온도 범례 */
+    .map-legend {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-caption);
+      font-weight: 600;
+    }
+
+    .legend-gradient-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .legend-gradient-bar {
+      height: 7px;
+      flex: 1;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3182F6 0%, #22B8CF 25%, #FFB020 50%, #FF7043 75%, #F04452 100%);
+    }
+
+    .legend-dashed {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .dashed-swatch {
+      width: 14px;
+      height: 10px;
+      border-radius: 3px;
+      background: rgba(255, 112, 67, 0.35);
+      border: 1.5px dashed #8B95A1;
+    }
+
+    /* 선택 도시 요약 카드 */
+    .city-detail-box {
+      margin-top: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .city-detail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .city-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .city-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .city-sido {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-caption);
+    }
+
+    .badge-spike {
+      font-size: 10px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: #F04452;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .city-temp-badge {
+      font-size: 15px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .city-detail-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.42;
+    }
+
+    .city-bayes-line {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1B64DA;
+      background: var(--accent-soft);
+      padding: 5px 8px;
+      border-radius: 8px;
+      width: fit-content;
+    }
+
+    .fallback-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #B25E00;
+      background: #FFF3E0;
+      padding: 5px 8px;
+      border-radius: 8px;
+      width: fit-content;
+    }
+
+    /* TOP 5 가로 바 랭킹 (베이지안 보정 비교) */
+    .ranking-list-card {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ranking-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .ranking-head small {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-caption);
+    }
+
+    .rank-bar-item {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      border-radius: 13px;
+      padding: 9px 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .rank-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+
+    .rank-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .rank-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rank-bar-right {
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .rank-bar-sub {
+      font-size: 10.5px;
+      color: var(--text-caption);
+      font-weight: 600;
+    }
+
+    .rank-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #EDF0F4;
+      overflow: hidden;
+    }
+
+    .rank-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* 하이브리드 내 동네 선택 카드 */
+    .ip-suggest-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #F4F8FF;
+      border: 1px solid #D6E7FF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ip-suggest-text {
+      font-size: 12px;
+      color: #191F28;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .ip-suggest-btn {
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .gps-btn {
+      margin-top: 8px;
+      width: 100%;
+      border: 1.5px solid #D6E7FF;
+      background: #FFFFFF;
+      color: #1B64DA;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .cooldown-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-caption);
+      font-weight: 600;
+    }
+
+    .search-box-wrap {
+      position: relative;
+      margin-top: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-radius: 14px;
+      padding: 11px 14px 11px 36px;
+      font-size: 13.5px;
+      font-weight: 500;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: #FFFFFF;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-caption);
+      pointer-events: none;
+    }
+
+    .autocomplete-list {
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #FFFFFF;
+      overflow: hidden;
+      max-height: 170px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .autocomplete-list.open {
+      display: block;
+    }
+
+    .autocomplete-item {
+      width: 100%;
+      border: none;
+      background: #FFFFFF;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-primary);
+      cursor: pointer;
+      border-bottom: 1px solid var(--bg-page);
+      text-align: left;
+    }
+
+    .sido-2tap-wrap {
+      margin-top: 10px;
+    }
+
+    .sido-2tap-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-caption);
+      margin-bottom: 6px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-chip {
+      border: none;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .quick-chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .my-region-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: #1B64DA;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .my-region-clear {
+      border: none;
+      background: transparent;
+      color: #1B64DA;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* 하단 고정 CTA 바 */
+    .bottom-cta-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 16px calc(14px + var(--safe-bottom));
+      background: linear-gradient(180deg, rgba(242, 244, 246, 0) 0%, rgba(242, 244, 246, 0.96) 24%, #F2F4F6 100%);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 15;
+    }
+
+    .bottom-cta-bar.visible {
+      display: flex;
+    }
+
+    .btn-primary {
+      flex: 1;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px 16px;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(49, 130, 246, 0.28);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-icon-sq {
+      width: 50px;
+      height: 50px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(25, 31, 40, 0.05);
+    }
+
+    /* ===== 바텀시트 ===== */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(25, 31, 40, 0.5);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 40;
+      backdrop-filter: blur(2px);
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-height: 92%;
+      background: #FFFFFF;
+      border-radius: 26px 26px 0 0;
+      padding: 12px 18px calc(20px + var(--safe-bottom));
+      overflow-y: auto;
+      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(40px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: #D1D6DB;
+      margin: 0 auto 12px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .card-options-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .canvas-preview-wrap {
+      background: #F2F4F6;
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      min-height: 250px;
+    }
+
+    .canvas-preview-wrap canvas,
+    .canvas-preview-wrap img {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(25, 31, 40, 0.14);
+      display: block;
+    }
+
+    .longpress-guide {
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 10px;
+      border-radius: 9px;
+      text-align: center;
+      width: 100%;
+    }
+
+    .sheet-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sheet-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 12px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .btn-secondary.active {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 10px 0 16px;
+    }
+
+    .info-item {
+      background: var(--bg-subtle);
+      border-radius: 14px;
+      padding: 11px 13px;
+    }
+
+    .info-item strong {
+      display: block;
+      font-size: 13px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .info-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .detail-stat {
+      background: var(--bg-subtle);
+      border-radius: 13px;
+      padding: 10px 12px;
+    }
+
+    .detail-stat small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-caption);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .detail-stat strong {
+      font-size: 14.5px;
+      color: var(--text-primary);
+      font-weight: 800;
+    }
+
+    /* 토스트 */
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(25, 31, 40, 0.92);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== 모바일 반응형 ===== */
+    @media (max-width: 820px) {
+      .workspace {
+        flex-direction: column;
+        align-items: center;
+        padding: 0;
+        gap: 0;
+      }
+
+      .review-panel {
+        width: 100%;
+        border-radius: 0 0 20px 20px;
+        position: static;
+        max-height: none;
+        padding: 14px 16px;
+      }
+
+      .review-note {
+        display: none;
+      }
+
+      .phone-stage {
+        width: 100%;
+      }
+
+      .phone-frame {
+        width: 100%;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="workspace">
+    <!-- 시안 검토 패널 (앱 화면 바깥) -->
+    <aside class="review-panel" aria-label="시안 검토 컨트롤 패널">
+      <div class="review-header">
+        <span class="review-title">시안 v2 검토 패널</span>
+        <span class="sample-pill">시안 시뮬레이션</span>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">1. 시간대·요일 시나리오</div>
+        <div class="ctrl-grid" id="ctrlScenario">
+          <button class="ctrl-btn active" data-scenario="sat_pm">토 오후<br/><small>12.19 16:40</small></button>
+          <button class="ctrl-btn" data-scenario="mon_am">월 오전<br/><small>출근·등교</small></button>
+          <button class="ctrl-btn" data-scenario="wed_pm">수 오후<br/><small>퇴근 전</small></button>
+          <button class="ctrl-btn" data-scenario="fri_night">금 밤<br/><small>불금</small></button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">2. 버튼 구성</div>
+        <div class="ctrl-grid" id="ctrlBtnMode">
+          <button class="ctrl-btn blue active" data-btnmode="4">4버튼 (추천)</button>
+          <button class="ctrl-btn blue" data-btnmode="3">3버튼 (초단순)</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">3. 표본 상태 (콜드스타트 폴백)</div>
+        <div class="ctrl-grid" id="ctrlSampleMode">
+          <button class="ctrl-btn blue active" data-sample="active">활발 (충분)</button>
+          <button class="ctrl-btn blue" data-sample="cold">초기 (폴백)</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">4. 급상승 스파이크 시뮬레이션</div>
+        <div class="ctrl-grid">
+          <button class="ctrl-btn danger" id="btnToggleSpike" style="grid-column: span 2;">성남시 급상승 스파이크 OFF</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">5. IP 추정 지역 (불일치 시트 테스트)</div>
+        <select class="ctrl-select" id="ctrlIpRegion">
+          <option value="s_eunpyeong">서울 은평구 (기본)</option>
+          <option value="seongnam">경기 성남시</option>
+          <option value="busan">부산광역시</option>
+          <option value="daejeon">대전광역시</option>
+          <option value="jeju_city">제주도 제주시</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">6. 빠른 화면 이동</div>
+        <div class="ctrl-grid three" id="ctrlScreen">
+          <button class="ctrl-btn active" data-go="vote">1. 투표</button>
+          <button class="ctrl-btn" data-go="result">2. 지도</button>
+          <button class="ctrl-btn" data-go="card">3. 카드</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">7. 상태 초기화</div>
+        <div class="ctrl-grid">
+          <button class="ctrl-btn" id="btnResetCooldown">쿨다운 초기화</button>
+          <button class="ctrl-btn" id="btnResetAll">전체 초기화</button>
+        </div>
+      </div>
+
+      <div class="review-note">
+        <strong>v2 신규 검토 포인트</strong><br/>
+        • <b>베이지안 보정(m=10)</b>: TOP 5 리스트와 도시 상세 시트에서 원평균→보정온도 비교 확인.<br/>
+        • <b>급상승 스파이크</b>: 토글 ON 시 성남시에 완충 가중치·급상승 배지가 표시됩니다.<br/>
+        • <b>IP 불일치 확인</b>: IP 추정(서울)과 다른 시·도(예: 부산) 선택 시 부드러운 확인 시트가 뜹니다.
+      </div>
+    </aside>
+
+    <!-- 앱인토스 390px 스마트폰 프레임 -->
+    <main class="phone-stage">
+      <div class="phone-frame" id="phoneFrame">
+        <!-- 앱인토스 기본 상단 바 -->
+        <header class="ait-topbar">
+          <div class="ait-topbar-left">
+            <button class="ait-icon-btn" id="btnTopBack" aria-label="뒤로가기">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="ait-title">지금 현타 온도계</div>
+          <div class="ait-topbar-right">
+            <button class="ait-icon-btn" id="btnTopInfo" aria-label="서비스 안내" title="서비스 안내">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.7" fill="currentColor"/></svg>
+            </button>
+            <button class="ait-icon-btn" id="btnTopClose" aria-label="닫기">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- 스크롤 가능한 본문 -->
+        <div class="app-scroll" id="appScroll">
+          <!-- 화면 1: 초단순 1탭 투표 -->
+          <section class="screen vote-screen active" id="screenVote">
+            <div>
+              <div class="live-badge-row">
+                <div class="live-badge">
+                  <span class="pulse-dot"></span>
+                  <span id="voteLiveCount">최근 3시간 4,128명 참여</span>
+                </div>
+                <span class="date-tag" id="voteDateTag">[12.19 토 16:40]</span>
+              </div>
+              <h1 class="vote-headline" id="voteHeadline">지금 이 순간,
+당신의 주말 기분은?</h1>
+              <p class="vote-sub">로그인·권한 없이 딱 한 번 누르면 전국·우리 시 온도가 바로 떠요</p>
+
+              <!-- 미니 반응형 온도계 -->
+              <div class="mini-thermo-card">
+                <svg width="26" height="44" viewBox="0 0 26 44" aria-hidden="true">
+                  <rect x="8" y="3" width="10" height="28" rx="5" fill="#EDF0F4"/>
+                  <rect id="miniThermoStem" x="10.5" y="14" width="5" height="18" rx="2.5" fill="#FF7043"/>
+                  <circle cx="13" cy="34" r="9" fill="#EDF0F4"/>
+                  <circle id="miniThermoBulb" cx="13" cy="34" r="6.2" fill="#FF7043"/>
+                </svg>
+                <div class="thermo-track-wrap">
+                  <div class="thermo-meta">
+                    <span id="miniThermoLabel">버튼에 손을 올리면 온도가 반응해요</span>
+                    <span class="thermo-temp-readout" id="miniThermoValue">66℃</span>
+                  </div>
+                  <div class="thermo-track">
+                    <div class="thermo-fill" id="miniThermoFill"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="voteButtonsContainer" class="vote-buttons-4"></div>
+
+            <div class="vote-footer">
+              <span class="sim-disclaimer">시안 시뮬레이션 데이터 · 원본 IP·GPS 미저장</span>
+              <button class="link-subtle" id="btnOpenInfo">서비스 안내 · 베이지안 보정 기준</button>
+            </div>
+          </section>
+
+          <!-- 화면 2: 결과 + 데이터 신뢰도 + 지도 -->
+          <section class="screen result-screen" id="screenResult">
+            <!-- 히어로 온도 게이지 카드 -->
+            <div class="card">
+              <div class="hero-top-row">
+                <span class="sim-mini-badge">시안 시뮬레이션 데이터</span>
+                <span class="status-badge" id="resultStatusBadge">🔥 꽤 뜨거움</span>
+              </div>
+
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 240 138" aria-label="전국 온도 게이지">
+                  <defs>
+                    <linearGradient id="tempArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#3182F6"/>
+                      <stop offset="28%" stop-color="#22B8CF"/>
+                      <stop offset="55%" stop-color="#FFB020"/>
+                      <stop offset="78%" stop-color="#FF7043"/>
+                      <stop offset="100%" stop-color="#F04452"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M 24 120 A 96 96 0 0 1 216 120" fill="none" stroke="#EDF0F4" stroke-width="18" stroke-linecap="round"/>
+                  <path id="gaugeActiveArc" d="M 24 120 A 96 96 0 0 1 216 120" fill="none" stroke="url(#tempArcGrad)" stroke-width="18" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="90"/>
+                  <text x="20" y="135" font-size="10" fill="#8B95A1" font-weight="600" text-anchor="middle">0℃</text>
+                  <text x="120" y="16" font-size="10" fill="#8B95A1" font-weight="600" text-anchor="middle">50℃</text>
+                  <text x="220" y="135" font-size="10" fill="#8B95A1" font-weight="600" text-anchor="middle">100℃</text>
+                </svg>
+                <div class="gauge-number" id="gaugeNumberWrap">
+                  <span id="gaugeTempValue">0</span><span class="gauge-unit">℃</span>
+                </div>
+              </div>
+
+              <div class="hero-summary" id="heroSummary">4,129명 중 41%가 '주말 순삭 중'</div>
+              <div class="hero-meta-line" id="heroMetaLine">최근 3시간 · 시뮬레이션 4,129명 참여 · 16:40 기준</div>
+              <p class="hero-sub" id="heroOneLiner">토요일 오후, 벌써 주말 순삭 느낌 올라오는 중.</p>
+
+              <!-- 최근 6시간 미니 꺾은선 스파크라인 (순수 SVG) -->
+              <div class="sparkline-box">
+                <div class="sparkline-header">
+                  <span>최근 6시간 온도 추이</span>
+                  <span class="sparkline-delta" id="sparklineDelta">1시간 전 대비 +4℃</span>
+                </div>
+                <svg id="sparklineSvg" viewBox="0 0 300 58" style="width:100%; height:auto; display:block;" aria-label="최근 6시간 온도 추이"></svg>
+              </div>
+
+              <div class="my-vote-row">
+                <span class="my-vote-chip" id="myVoteChip">나는 [주말 순삭 중] 찍음</span>
+                <span class="verified-chip" id="myVerifiedBadge" style="display:none;">✓ 위치 확인</span>
+                <button class="re-vote-btn" id="btnReVote">기분 바꾸기</button>
+              </div>
+
+              <!-- 선택형 이유 태그 4종 -->
+              <div class="reason-tag-box" id="reasonTagBox">
+                <div class="reason-tag-head">
+                  <span id="reasonTagTitle">요즘 유독 그런 이유? (선택)</span>
+                  <button class="reason-skip-btn" id="btnSkipReason">건너뛰기</button>
+                </div>
+                <div class="reason-chips" id="reasonChips"></div>
+              </div>
+
+              <div class="stacked-bar" id="stackedBar"></div>
+              <div class="stacked-legend" id="stackedLegend"></div>
+            </div>
+
+            <!-- 전국 시·군 / 서울 25구 SVG 지도 카드 -->
+            <div class="card">
+              <div class="card-header-row">
+                <h2 class="card-title" id="mapCardTitle">전국 시·군 온도 지도</h2>
+                <div class="seg-toggle" role="tablist">
+                  <button class="seg-btn active" id="tabMapNational" data-mapview="national">전국</button>
+                  <button class="seg-btn" id="tabMapSeoul" data-mapview="seoul">서울 25구</button>
+                </div>
+              </div>
+
+              <div class="map-canvas-box">
+                <button class="map-back-btn" id="btnMapBack" style="display:none;">← 전국으로</button>
+                <svg id="koreaMapSvg" class="map-svg" viewBox="0 0 340 430" role="img" aria-label="대한민국 시·군별 온도 지도"></svg>
+                <div class="map-hint-pill" id="mapHintPill">서울 누르면 25구 확대</div>
+              </div>
+
+              <!-- 급상승 스파이크 경고 바 -->
+              <div class="spike-alert-bar" id="spikeAlertBar">
+                <span>⚡ 성남시 단시간 투표 급증 · 완충 가중치 적용 중</span>
+                <span style="font-size:10.5px; opacity:0.85;">왜곡 방어</span>
+              </div>
+
+              <!-- 실시간 익명 1줄 티커 -->
+              <div class="live-ticker-bar" aria-live="polite">
+                <span class="ticker-badge">LIVE</span>
+                <span class="ticker-text" id="liveTickerText">방금 · 마포구에서 '버티는 중'</span>
+              </div>
+
+              <div class="map-legend">
+                <div class="legend-gradient-wrap">
+                  <span>0℃</span>
+                  <div class="legend-gradient-bar"></div>
+                  <span>100℃</span>
+                </div>
+                <div class="legend-dashed">
+                  <span class="dashed-swatch"></span>
+                  <span>5명 미만(상위 평균)</span>
+                </div>
+              </div>
+
+              <!-- 선택 도시 상세 요약 (탭 시 바텀시트) -->
+              <div class="city-detail-box" id="cityDetailBox" role="button" tabindex="0" aria-label="선택 도시 상세 보기">
+                <div class="city-detail-top">
+                  <div class="city-name-wrap">
+                    <span class="city-name" id="detailCityName">성남시</span>
+                    <span class="city-sido" id="detailCitySido">경기도</span>
+                    <span class="badge-spike" id="detailSpikeBadge" style="display:none;">급상승</span>
+                  </div>
+                  <span class="city-temp-badge" id="detailCityTemp">84℃</span>
+                </div>
+                <div class="city-detail-desc" id="detailCityDesc">참여 218명 · 1위 이유 '업무·공부' · 탭해서 상세 비교</div>
+                <div class="city-bayes-line" id="detailBayesLine">원평균 84.0℃ → 보정 83.2℃ (표본 보정 m=10)</div>
+                <div class="fallback-banner" id="detailFallbackBanner" style="display:none;"></div>
+              </div>
+
+              <!-- 베이지안 보정 TOP 5 가로 바 랭킹 -->
+              <div class="ranking-list-card">
+                <div class="ranking-head">
+                  <span>🔥 뜨거운 도시 TOP 5</span>
+                  <small>베이지안 보정(m=10) 기준</small>
+                </div>
+                <div id="hotTop5List" style="display:flex; flex-direction:column; gap:6px;"></div>
+              </div>
+            </div>
+
+            <!-- 하이브리드 내 동네 선택·인증 카드 -->
+            <div class="card">
+              <div class="card-header-row" style="margin-bottom:4px;">
+                <h2 class="card-title">내 동네 찍기</h2>
+                <span style="font-size:11px; color:var(--text-caption); font-weight:600;">기본 무권한</span>
+              </div>
+              <p style="margin:0; font-size:12px; color:var(--text-secondary);">동네를 고르면 내 표가 해당 도시에 +1 반영돼요.</p>
+
+              <!-- IP 추정 추천 칩 -->
+              <div class="ip-suggest-box" id="ipSuggestBox">
+                <div class="ip-suggest-text" id="ipSuggestText">혹시 <strong>서울 은평구</strong> 근처인가요?</div>
+                <button class="ip-suggest-btn" id="btnAcceptIp">맞아요</button>
+              </div>
+
+              <!-- 선택형 현위치로 맞추기 버튼 -->
+              <button class="gps-btn" id="btnOpenGpsSheet">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+                <span>현위치로 맞추기 (선택 · 좌표 즉시 폐기)</span>
+              </button>
+
+              <div class="cooldown-row">
+                <span id="cooldownStatusText">동네 변경 잔여 2/2회 (하루 기준)</span>
+                <span>기분 변경은 자유</span>
+              </div>
+
+              <!-- 검색창 1줄 -->
+              <div class="search-box-wrap">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input type="text" class="search-input" id="regionSearchInput" placeholder="동네 검색 (예: 은평, 성남, 수원, 부산)" autocomplete="off" />
+                <div class="autocomplete-list" id="autocompleteList"></div>
+              </div>
+
+              <!-- 시·도 → 시 2탭 칩 -->
+              <div class="sido-2tap-wrap">
+                <div class="sido-2tap-label">시·도 → 시 2탭 선택</div>
+                <div class="quick-chips" id="sidoFilterChips"></div>
+                <div class="quick-chips" id="cityOfSidoChips" style="margin-top:6px;"></div>
+              </div>
+
+              <div class="my-region-banner" id="myRegionBanner" style="display:none;">
+                <span id="myRegionText">내 지역: 서울 은평구</span>
+                <button class="my-region-clear" id="btnClearRegion">해제</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 하단 고정 CTA (화면 2 전용) -->
+        <div class="bottom-cta-bar" id="bottomCtaBar">
+          <button class="btn-primary" id="btnOpenCard">한 장 카드로 저장·공유</button>
+          <button class="btn-icon-sq" id="btnCopyTextCta" aria-label="텍스트 요약 복사" title="텍스트 복사">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+
+        <!-- 도시 상세 바텀시트 -->
+        <div class="sheet-backdrop" id="citySheet">
+          <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="도시 상세 정보">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+              <h3 class="sheet-title" id="sheetCityTitle">성남시 · 경기도</h3>
+              <button class="ait-icon-btn" id="btnCloseCitySheet" aria-label="닫기">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div id="sheetCityBadges" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;"></div>
+            <div class="detail-grid" id="sheetCityStats"></div>
+            <div class="info-item" id="sheetCityNote" style="margin-bottom:14px;"></div>
+            <button class="btn-primary" id="btnSetSheetCityAsMine" style="width:100%;">이 동네를 내 지역으로 찍기</button>
+          </div>
+        </div>
+
+        <!-- 선택형 현위치 권한 안내 바텀시트 -->
+        <div class="sheet-backdrop" id="gpsSheet">
+          <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="현위치 맞추기 안내">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+              <h3 class="sheet-title">현위치로 동네 맞추기</h3>
+              <button class="ait-icon-btn" id="btnCloseGpsSheet" aria-label="닫기">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="info-list">
+              <div class="info-item">
+                <strong>좌표는 저장하지 않아요</strong>
+                <span>브라우저 안에서만 GPS 좌표를 시·군·구 코드로 바꾼 뒤 원본 좌표는 즉시 폐기합니다. 서버에는 행정구역 이름만 전달됩니다.</span>
+              </div>
+              <div class="info-item">
+                <strong>위치 확인 배지 부여</strong>
+                <span>현위치로 맞추면 내 표 옆에 작은 <b>✓ 위치 확인</b> 배지가 붙습니다. (시안에서는 시뮬레이션으로 체험합니다)</span>
+              </div>
+            </div>
+            <div class="sheet-actions-row">
+              <button class="btn-secondary" id="btnCancelGps">나중에</button>
+              <button class="btn-primary" id="btnConfirmGps">허용하고 맞추기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- IP 불일치 부드러운 확인 시트 -->
+        <div class="sheet-backdrop" id="ipMismatchSheet">
+          <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="지역 확인">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+              <h3 class="sheet-title">지역 한 번만 확인해 주세요</h3>
+              <button class="ait-icon-btn" id="btnCloseMismatchSheet" aria-label="닫기">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="info-item" style="margin-bottom:14px;">
+              <strong id="mismatchHeadline">지금 접속 지역은 서울 근처로 보이는데, 부산시로 찍을까요?</strong>
+              <span>출장·여행·통신사 오차일 수 있어요. 강제로 막지 않으니 원하시는 대로 선택하시면 됩니다.</span>
+            </div>
+            <div class="sheet-actions-row">
+              <button class="btn-secondary" id="btnMismatchUseIp">IP 지역으로 변경</button>
+              <button class="btn-primary" id="btnMismatchProceed">그대로 찍기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 순수 Canvas 2D 캡처 카드 시트 -->
+        <div class="sheet-backdrop" id="cardSheet">
+          <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="캡처 카드 생성기">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+              <h3 class="sheet-title">한 장 캡처 카드</h3>
+              <button class="ait-icon-btn" id="btnCloseCardSheet" aria-label="닫기">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <div class="card-options-row">
+              <div class="seg-toggle" style="width:100%; justify-content:space-between;">
+                <button class="seg-btn active" style="flex:1;" data-ratio="4:5">4:5 스레드</button>
+                <button class="seg-btn" style="flex:1;" data-ratio="1:1">1:1 단톡방</button>
+              </div>
+              <div class="seg-toggle" style="width:100%; justify-content:space-between;">
+                <button class="seg-btn active" style="flex:1;" data-theme="light">라이트</button>
+                <button class="seg-btn" style="flex:1;" data-theme="dark">다크 히트</button>
+              </div>
+            </div>
+
+            <div class="canvas-preview-wrap">
+              <canvas id="shareCardCanvas" width="1080" height="1350"></canvas>
+              <img id="longPressImg" alt="길게 눌러 저장할 캡처 카드 이미지" style="display:none;" />
+              <div class="longpress-guide" id="longPressGuide" style="display:none;">
+                인앱 웹뷰에서는 위 이미지를 <strong>길게 눌러 사진첩에 저장</strong>하세요
+              </div>
+            </div>
+
+            <div class="sheet-actions">
+              <button class="btn-primary" id="btnDownloadCard">이미지 저장하기</button>
+              <div class="sheet-actions-row">
+                <button class="btn-secondary" id="btnToggleLongPress">길게 눌러 저장 모드</button>
+                <button class="btn-secondary" id="btnCopyCardText">한 줄 텍스트 복사</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 서비스 안내 바텀시트 -->
+        <div class="sheet-backdrop" id="infoSheet">
+          <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="서비스 안내">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+              <h3 class="sheet-title">서비스 안내 · 집계 원칙</h3>
+              <button class="ait-icon-btn" id="btnCloseInfoSheet" aria-label="닫기">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="info-list">
+              <div class="info-item">
+                <strong>익명 집계 · 원본 IP/GPS 미저장</strong>
+                <span>로그인 없이 참여하며, 원본 IP와 GPS 좌표는 저장하지 않습니다. 현위치 기능은 기기 내에서 행정구역 코드로만 변환한 뒤 좌표를 즉시 폐기합니다.</span>
+              </div>
+              <div class="info-item">
+                <strong>베이지안 평균(표본 보정 공식)</strong>
+                <span>소수 장난 표로 랭킹이 왜곡되지 않도록 <b>(v / (v + m)) × R + (m / (v + m)) × C</b> 공식을 적용합니다. (v: 도시 표본수, R: 도시 원평균, C: 전국 평균, 기준 표본 m=10)</span>
+              </div>
+              <div class="info-item">
+                <strong>소수 지역(5명 미만) 표기</strong>
+                <span>표본 5명 미만 시·군·구는 상위 시·도 평균 온도를 반투명 점선으로 참고 표시하며, 상세 화면에서 '아직 집계 중'으로 안내합니다.</span>
+              </div>
+              <div class="info-item">
+                <strong>가벼운 일상 공감 서비스 · 문의처</strong>
+                <span>본 서비스는 의료·심리 진단 도구가 아닌 일상 공감 소셜 토이입니다. 문의: 앱인토스 미니앱 내 고객 문의 메뉴를 이용해 주세요.</span>
+              </div>
+            </div>
+            <button class="btn-primary" id="btnConfirmInfo" style="width:100%;">확인했어요</button>
+          </div>
+        </div>
+
+        <!-- 토스트 메시지 -->
+        <div class="toast" id="toast"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. 상수 · 온도 컬러 보간 · 베이지안 평균
+      // ============================================================
+      const BAYES_M = 10;
+      const MAX_REGION_CHANGES = 2;
+      const STORAGE_KEY = 'hyeonta_v2_state';
+
+      const TEMP_STOPS = [
+        { t: 0, r: 49, g: 130, b: 246 },   // #3182F6
+        { t: 25, r: 34, g: 184, b: 207 },  // #22B8CF
+        { t: 50, r: 255, g: 176, b: 32 },  // #FFB020
+        { t: 75, r: 255, g: 112, b: 67 },  // #FF7043
+        { t: 100, r: 240, g: 68, b: 82 }   // #F04452
+      ];
+
+      const REASON_TAGS = [
+        { id: 'work', label: '업무·공부' },
+        { id: 'commute', label: '통근·날씨' },
+        { id: 'relation', label: '인간관계' },
+        { id: 'tired', label: '그냥 피곤' }
+      ];
+
+      function getTempColor(temp) {
+        const v = Math.max(0, Math.min(100, Number(temp) || 0));
+        let lo = TEMP_STOPS[0];
+        let hi = TEMP_STOPS[TEMP_STOPS.length - 1];
+        for (let i = 0; i < TEMP_STOPS.length - 1; i++) {
+          if (v >= TEMP_STOPS[i].t && v <= TEMP_STOPS[i + 1].t) {
+            lo = TEMP_STOPS[i];
+            hi = TEMP_STOPS[i + 1];
+            break;
+          }
+        }
+        const span = hi.t - lo.t || 1;
+        const f = (v - lo.t) / span;
+        const r = Math.round(lo.r + (hi.r - lo.r) * f);
+        const g = Math.round(lo.g + (hi.g - lo.g) * f);
+        const b = Math.round(lo.b + (hi.b - lo.b) * f);
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      function getTempStatus(temp) {
+        if (temp >= 80) return { label: '🔥 펄펄 끓는 중', bg: '#FFF0F1', color: '#E11D48' };
+        if (temp >= 62) return { label: '🌡️ 꽤 뜨거움', bg: '#FFF2EB', color: '#EA580C' };
+        if (temp >= 42) return { label: '😐 미지근함', bg: '#FFF8E6', color: '#C27803' };
+        if (temp >= 25) return { label: '🍃 선선함', bg: '#E6F9FC', color: '#0E7490' };
+        return { label: '🧊 완전 쾌적', bg: '#E8F3FF', color: '#1B64DA' };
+      }
+
+      function bayesAdjust(v, R, C, m = BAYES_M) {
+        return (v / (v + m)) * R + (m / (v + m)) * C;
+      }
+
+      function hashStr(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0) / 4294967295;
+      }
+
+      // ============================================================
+      // 2. 시나리오 · 버튼 구성
+      // ============================================================
+      const SCENARIOS = {
+        sat_pm: {
+          id: 'sat_pm',
+          dateTag: '[12.19 토 16:40]',
+          timeOnly: '16:40',
+          headline: '지금 이 순간,\n당신의 주말 기분은?',
+          baseTotal: 4128,
+          dynamicLabel: '집 가고 싶다',
+          dynamicSub: '주말 순삭 중',
+          dynamicTemp: 75,
+          dist4: [0.16, 0.28, 0.41, 0.15],
+          dist3: [0.22, 0.51, 0.27],
+          trend: [51, 53, 55, 57, 56, 60],
+          oneLiner: '토요일 오후 4시 반, 벌써 주말 순삭 느낌 올라오는 중.'
+        },
+        mon_am: {
+          id: 'mon_am',
+          dateTag: '[12.21 월 08:40]',
+          timeOnly: '08:40',
+          headline: '월요일 아침,\n지금 멘탈은 몇 도예요?',
+          baseTotal: 6842,
+          dynamicLabel: '집 가고 싶다',
+          dynamicSub: '월요병 시동 중',
+          dynamicTemp: 78,
+          dist4: [0.07, 0.24, 0.44, 0.25],
+          dist3: [0.09, 0.43, 0.48],
+          trend: [42, 48, 56, 63, 66, 72],
+          oneLiner: '출근길·등굣길 전국이 동시에 뜨거운 월요일 아침입니다.'
+        },
+        wed_pm: {
+          id: 'wed_pm',
+          dateTag: '[12.23 수 15:20]',
+          timeOnly: '15:20',
+          headline: '주중 한가운데,\n지금 배터리 몇 도예요?',
+          baseTotal: 5291,
+          dynamicLabel: '집 가고 싶다',
+          dynamicSub: '퇴근·하교 마렵다',
+          dynamicTemp: 75,
+          dist4: [0.11, 0.26, 0.47, 0.16],
+          dist3: [0.14, 0.49, 0.37],
+          trend: [54, 58, 60, 62, 64, 66],
+          oneLiner: '수요일 오후 3시, 퇴근까지 아직 두 시간 반 남았네요.'
+        },
+        fri_night: {
+          id: 'fri_night',
+          dateTag: '[12.25 금 20:15]',
+          timeOnly: '20:15',
+          headline: '드디어 금요일 밤,\n지금 기분 온도는?',
+          baseTotal: 3914,
+          dynamicLabel: '집 가고 싶다',
+          dynamicSub: '아직 안 끝남',
+          dynamicTemp: 40,
+          dist4: [0.39, 0.16, 0.38, 0.07],
+          dist3: [0.58, 0.31, 0.11],
+          trend: [68, 61, 52, 44, 37, 33],
+          oneLiner: '일주일 버틴 전국이 모처럼 선선하게 식어가는 중!'
+        }
+      };
+
+      function getButtons(scenarioId, btnMode) {
+        const sc = SCENARIOS[scenarioId];
+        if (btnMode === 3) {
+          return [
+            { id: 'good', emoji: '😎', label: '살만함', sub: '오늘 쾌적함', temp: 15, color: '#3182F6' },
+            { id: 'hold', emoji: '🫠', label: '버티는 중', sub: '무난하게 통과', temp: 50, color: '#FFB020' },
+            { id: 'boom', emoji: '🤯', label: '멘탈 나감', sub: '휴식 필요', temp: 95, color: '#F04452' }
+          ];
+        }
+        return [
+          { id: 'good', emoji: '😎', label: '살만함', sub: '컨디션 양호', temp: 15, color: '#3182F6' },
+          { id: 'hold', emoji: '🫠', label: '버티는 중', sub: '천천히 진행', temp: 45, color: '#FFB020' },
+          { id: 'dyn', emoji: '🏃', label: sc.dynamicLabel, sub: sc.dynamicSub, temp: sc.dynamicTemp, color: getTempColor(sc.dynamicTemp) },
+          { id: 'boom', emoji: '🤯', label: '멘탈 나감', sub: '배터리 방전', temp: 98, color: '#F04452' }
+        ];
+      }
+
+      // ============================================================
+      // 3. 대한민국 정밀 해안선 + 제주 + 보로노이 지오메트리
+      // ============================================================
+      const COS_LAT = Math.cos(36.0 * Math.PI / 180);
+
+      const KOREA_MAINLAND = [
+        [126.52, 37.75], [126.64, 37.60], [126.62, 37.46], [126.72, 37.33],
+        [126.64, 37.16], [126.47, 36.99], [126.26, 36.92], [126.15, 36.74],
+        [126.32, 36.57], [126.48, 36.38], [126.55, 36.14], [126.68, 35.98],
+        [126.48, 35.80], [126.44, 35.58], [126.36, 35.34], [126.32, 35.06],
+        [126.42, 34.80], [126.50, 34.50], [126.64, 34.34], [126.90, 34.43],
+        [127.18, 34.48], [127.48, 34.54], [127.72, 34.62], [127.86, 34.80],
+        [128.08, 34.86], [128.34, 34.82], [128.60, 34.86], [128.86, 35.05],
+        [129.06, 35.12], [129.22, 35.24], [129.36, 35.42], [129.45, 35.58],
+        [129.55, 35.88], [129.58, 36.08], [129.40, 36.22], [129.40, 36.46],
+        [129.44, 36.72], [129.38, 37.02], [129.26, 37.24], [129.14, 37.48],
+        [128.98, 37.70], [128.76, 37.98], [128.56, 38.22], [128.38, 38.52],
+        [128.12, 38.34], [127.78, 38.26], [127.36, 38.26], [127.02, 38.12],
+        [126.74, 37.92]
+      ];
+
+      const JEJU_POLY = [
+        [126.18, 33.29], [126.26, 33.42], [126.48, 33.52], [126.74, 33.55],
+        [126.94, 33.46], [126.92, 33.32], [126.72, 33.24], [126.44, 33.22],
+        [126.24, 33.24]
+      ];
+
+      const CITIES_NATIONAL = [
+        { id: 'seoul', name: '서울특별시', short: '서울', sido: '서울특별시', lon: 126.98, lat: 37.56, count: 840, offset: 8 },
+        { id: 'incheon', name: '인천광역시', short: '인천', sido: '인천광역시', lon: 126.64, lat: 37.45, count: 290, offset: 4 },
+        { id: 'suwon', name: '수원시', short: '수원', sido: '경기도', lon: 127.02, lat: 37.27, count: 240, offset: 9 },
+        { id: 'seongnam', name: '성남시', short: '성남', sido: '경기도', lon: 127.14, lat: 37.42, count: 218, offset: 18 },
+        { id: 'goyang', name: '고양시', short: '고양', sido: '경기도', lon: 126.83, lat: 37.66, count: 160, offset: 3 },
+        { id: 'yongin', name: '용인시', short: '용인', sido: '경기도', lon: 127.20, lat: 37.24, count: 145, offset: 6 },
+        { id: 'hwaseong', name: '화성시', short: '화성', sido: '경기도', lon: 126.83, lat: 37.15, count: 132, offset: 7 },
+        { id: 'bucheon', name: '부천시', short: '부천', sido: '경기도', lon: 126.78, lat: 37.50, count: 120, offset: 10 },
+        { id: 'anyang', name: '안양시', short: '안양', sido: '경기도', lon: 126.93, lat: 37.39, count: 95, offset: 8 },
+        { id: 'ansan', name: '안산시', short: '안산', sido: '경기도', lon: 126.82, lat: 37.32, count: 88, offset: 5 },
+        { id: 'pyeongtaek', name: '평택시', short: '평택', sido: '경기도', lon: 127.08, lat: 37.00, count: 72, offset: 1 },
+        { id: 'namyangju', name: '남양주시', short: '남양주', sido: '경기도', lon: 127.22, lat: 37.64, count: 84, offset: -4 },
+        { id: 'uijeongbu', name: '의정부시', short: '의정부', sido: '경기도', lon: 127.04, lat: 37.74, count: 64, offset: 2 },
+        { id: 'paju', name: '파주시', short: '파주', sido: '경기도', lon: 126.78, lat: 37.82, count: 54, offset: -6 },
+        { id: 'gimpo', name: '김포시', short: '김포', sido: '경기도', lon: 126.64, lat: 37.66, count: 68, offset: 3 },
+        { id: 'siheung', name: '시흥시', short: '시흥', sido: '경기도', lon: 126.79, lat: 37.38, count: 62, offset: 4 },
+        { id: 'hanam', name: '하남시', short: '하남', sido: '경기도', lon: 127.21, lat: 37.54, count: 56, offset: 5 },
+        { id: 'gapyeong', name: '가평군', short: '가평', sido: '경기도', lon: 127.51, lat: 37.83, count: 28, offset: -22 },
+        { id: 'pocheon', name: '포천시', short: '포천', sido: '경기도', lon: 127.22, lat: 37.98, count: 18, offset: -12 },
+        { id: 'yangpyeong', name: '양평군', short: '양평', sido: '경기도', lon: 127.52, lat: 37.50, count: 22, offset: -18 },
+        { id: 'icheon', name: '이천시', short: '이천', sido: '경기도', lon: 127.44, lat: 37.27, count: 31, offset: -3 },
+        { id: 'yeoju', name: '여주시', short: '여주', sido: '경기도', lon: 127.64, lat: 37.30, count: 19, offset: -11 },
+        { id: 'chuncheon', name: '춘천시', short: '춘천', sido: '강원도', lon: 127.73, lat: 37.88, count: 65, offset: -9 },
+        { id: 'wonju', name: '원주시', short: '원주', sido: '강원도', lon: 127.94, lat: 37.34, count: 58, offset: -5 },
+        { id: 'gangneung', name: '강릉시', short: '강릉', sido: '강원도', lon: 128.88, lat: 37.75, count: 52, offset: -16 },
+        { id: 'sokcho', name: '속초시', short: '속초', sido: '강원도', lon: 128.59, lat: 38.20, count: 34, offset: -19 },
+        { id: 'donghae', name: '동해시', short: '동해', sido: '강원도', lon: 129.11, lat: 37.52, count: 16, offset: -10 },
+        { id: 'samcheok', name: '삼척시', short: '삼척', sido: '강원도', lon: 129.16, lat: 37.28, count: 12, offset: -14 },
+        { id: 'taebaek', name: '태백시', short: '태백', sido: '강원도', lon: 128.98, lat: 37.16, count: 3, offset: 34 },
+        { id: 'hongcheon', name: '홍천군', short: '홍천', sido: '강원도', lon: 128.22, lat: 37.70, count: 14, offset: -12 },
+        { id: 'cheongju', name: '청주시', short: '청주', sido: '충청북도', lon: 127.49, lat: 36.64, count: 112, offset: 2 },
+        { id: 'chungju', name: '충주시', short: '충주', sido: '충청북도', lon: 127.93, lat: 36.99, count: 36, offset: -6 },
+        { id: 'jecheon', name: '제천시', short: '제천', sido: '충청북도', lon: 128.21, lat: 37.13, count: 21, offset: -11 },
+        { id: 'daejeon', name: '대전광역시', short: '대전', sido: '대전광역시', lon: 127.38, lat: 36.35, count: 196, offset: 1 },
+        { id: 'sejong', name: '세종특별시', short: '세종', sido: '세종특별시', lon: 127.26, lat: 36.50, count: 58, offset: 4 },
+        { id: 'cheonan', name: '천안시', short: '천안', sido: '충청남도', lon: 127.15, lat: 36.81, count: 96, offset: 5 },
+        { id: 'asan', name: '아산시', short: '아산', sido: '충청남도', lon: 126.98, lat: 36.79, count: 48, offset: 2 },
+        { id: 'seosan', name: '서산시', short: '서산', sido: '충청남도', lon: 126.45, lat: 36.78, count: 26, offset: -4 },
+        { id: 'dangjin', name: '당진시', short: '당진', sido: '충청남도', lon: 126.63, lat: 36.89, count: 24, offset: -3 },
+        { id: 'gongju', name: '공주시', short: '공주', sido: '충청남도', lon: 127.12, lat: 36.45, count: 18, offset: -8 },
+        { id: 'boryeong', name: '보령시', short: '보령', sido: '충청남도', lon: 126.61, lat: 36.33, count: 19, offset: -12 },
+        { id: 'nonsan', name: '논산시', short: '논산', sido: '충청남도', lon: 127.10, lat: 36.19, count: 14, offset: -5 },
+        { id: 'buyeo', name: '부여군', short: '부여', sido: '충청남도', lon: 126.91, lat: 36.28, count: 2, offset: 38 },
+        { id: 'jeonju', name: '전주시', short: '전주', sido: '전라북도', lon: 127.15, lat: 35.82, count: 94, offset: -2 },
+        { id: 'iksan', name: '익산시', short: '익산', sido: '전라북도', lon: 126.95, lat: 35.95, count: 38, offset: -4 },
+        { id: 'gunsan', name: '군산시', short: '군산', sido: '전라북도', lon: 126.74, lat: 35.97, count: 42, offset: -7 },
+        { id: 'jeongeup', name: '정읍시', short: '정읍', sido: '전라북도', lon: 126.86, lat: 35.57, count: 18, offset: -9 },
+        { id: 'namwon', name: '남원시', short: '남원', sido: '전라북도', lon: 127.39, lat: 35.42, count: 14, offset: -11 },
+        { id: 'muju', name: '무주군', short: '무주', sido: '전라북도', lon: 127.66, lat: 35.96, count: 2, offset: -18 },
+        { id: 'gwangju', name: '광주광역시', short: '광주', sido: '광주광역시', lon: 126.85, lat: 35.16, count: 178, offset: 3 },
+        { id: 'mokpo', name: '목포시', short: '목포', sido: '전라남도', lon: 126.40, lat: 34.81, count: 34, offset: -6 },
+        { id: 'yeosu', name: '여수시', short: '여수', sido: '전라남도', lon: 127.66, lat: 34.76, count: 46, offset: -12 },
+        { id: 'suncheon', name: '순천시', short: '순천', sido: '전라남도', lon: 127.49, lat: 34.95, count: 39, offset: -5 },
+        { id: 'gwangyang', name: '광양시', short: '광양', sido: '전라남도', lon: 127.70, lat: 34.94, count: 25, offset: -1 },
+        { id: 'naju', name: '나주시', short: '나주', sido: '전라남도', lon: 126.72, lat: 35.02, count: 24, offset: -4 },
+        { id: 'haenam', name: '해남군', short: '해남', sido: '전라남도', lon: 126.60, lat: 34.55, count: 3, offset: -17 },
+        { id: 'daegu', name: '대구광역시', short: '대구', sido: '대구광역시', lon: 128.60, lat: 35.87, count: 268, offset: 11 },
+        { id: 'pohang', name: '포항시', short: '포항', sido: '경상북도', lon: 129.35, lat: 36.02, count: 78, offset: 2 },
+        { id: 'gyeongju', name: '경주시', short: '경주', sido: '경상북도', lon: 129.22, lat: 35.85, count: 44, offset: -10 },
+        { id: 'gumi', name: '구미시', short: '구미', sido: '경상북도', lon: 128.34, lat: 36.12, count: 64, offset: 6 },
+        { id: 'andong', name: '안동시', short: '안동', sido: '경상북도', lon: 128.73, lat: 36.57, count: 32, offset: -8 },
+        { id: 'gimcheon', name: '김천시', short: '김천', sido: '경상북도', lon: 128.11, lat: 36.14, count: 22, offset: -3 },
+        { id: 'gyeongsan', name: '경산시', short: '경산', sido: '경상북도', lon: 128.74, lat: 35.82, count: 38, offset: 7 },
+        { id: 'yeongju', name: '영주시', short: '영주', sido: '경상북도', lon: 128.62, lat: 36.81, count: 16, offset: -11 },
+        { id: 'sangju', name: '상주시', short: '상주', sido: '경상북도', lon: 128.16, lat: 36.41, count: 14, offset: -9 },
+        { id: 'mungyeong', name: '문경시', short: '문경', sido: '경상북도', lon: 128.19, lat: 36.62, count: 11, offset: -13 },
+        { id: 'yeongdeok', name: '영덕군', short: '영덕', sido: '경상북도', lon: 129.36, lat: 36.42, count: 2, offset: -16 },
+        { id: 'busan', name: '부산광역시', short: '부산', sido: '부산광역시', lon: 129.07, lat: 35.18, count: 356, offset: 7 },
+        { id: 'ulsan', name: '울산광역시', short: '울산', sido: '울산광역시', lon: 129.31, lat: 35.54, count: 124, offset: 5 },
+        { id: 'changwon', name: '창원시', short: '창원', sido: '경상남도', lon: 128.68, lat: 35.23, count: 118, offset: 4 },
+        { id: 'gimhae', name: '김해시', short: '김해', sido: '경상남도', lon: 128.88, lat: 35.23, count: 72, offset: 6 },
+        { id: 'jinju', name: '진주시', short: '진주', sido: '경상남도', lon: 128.11, lat: 35.18, count: 48, offset: -3 },
+        { id: 'yangsan', name: '양산시', short: '양산', sido: '경상남도', lon: 129.04, lat: 35.34, count: 44, offset: 3 },
+        { id: 'geoje', name: '거제시', short: '거제', sido: '경상남도', lon: 128.62, lat: 34.88, count: 36, offset: -8 },
+        { id: 'tongyeong', name: '통영시', short: '통영', sido: '경상남도', lon: 128.43, lat: 34.85, count: 22, offset: -11 },
+        { id: 'miryang', name: '밀양시', short: '밀양', sido: '경상남도', lon: 128.75, lat: 35.50, count: 18, offset: -2 },
+        { id: 'sacheon', name: '사천시', short: '사천', sido: '경상남도', lon: 128.06, lat: 35.00, count: 15, offset: -6 },
+        { id: 'geochang', name: '거창군', short: '거창', sido: '경상남도', lon: 127.91, lat: 35.69, count: 4, offset: -12 },
+        { id: 'jeju_city', name: '제주시', short: '제주시', sido: '제주도', lon: 126.53, lat: 33.48, count: 82, offset: -17, isJeju: true },
+        { id: 'seogwipo', name: '서귀포시', short: '서귀포', sido: '제주도', lon: 126.56, lat: 33.27, count: 38, offset: -23, isJeju: true }
+      ];
+
+      const SEOUL_OUTLINE = [
+        [126.76, 37.55], [126.82, 37.59], [126.88, 37.59], [126.91, 37.65],
+        [126.98, 37.67], [127.04, 37.69], [127.09, 37.67], [127.12, 37.62],
+        [127.11, 37.58], [127.18, 37.56], [127.17, 37.51], [127.13, 37.47],
+        [127.08, 37.44], [127.03, 37.43], [126.98, 37.45], [126.92, 37.43],
+        [126.88, 37.45], [126.83, 37.49], [126.78, 37.52]
+      ];
+
+      const HAN_RIVER = [
+        [126.78, 37.59], [126.84, 37.57], [126.89, 37.55], [126.94, 37.52],
+        [126.99, 37.51], [127.04, 37.53], [127.09, 37.53], [127.13, 37.55], [127.17, 37.57]
+      ];
+
+      const SEOUL_DISTRICTS = [
+        { id: 's_jongno', name: '종로구', short: '종로', sido: '서울특별시', lon: 126.98, lat: 37.585, count: 42, offset: 6 },
+        { id: 's_jung', name: '중구', short: '중구', sido: '서울특별시', lon: 126.995, lat: 37.560, count: 51, offset: 12 },
+        { id: 's_yongsan', name: '용산구', short: '용산', sido: '서울특별시', lon: 126.978, lat: 37.532, count: 44, offset: 4 },
+        { id: 's_seongdong', name: '성동구', short: '성동', sido: '서울특별시', lon: 127.041, lat: 37.556, count: 38, offset: 7 },
+        { id: 's_gwangjin', name: '광진구', short: '광진', sido: '서울특별시', lon: 127.084, lat: 37.546, count: 35, offset: 2 },
+        { id: 's_ddm', name: '동대문구', short: '동대문', sido: '서울특별시', lon: 127.055, lat: 37.582, count: 29, offset: 5 },
+        { id: 's_jungnang', name: '중랑구', short: '중랑', sido: '서울특별시', lon: 127.092, lat: 37.598, count: 21, offset: -1 },
+        { id: 's_seongbuk', name: '성북구', short: '성북', sido: '서울특별시', lon: 127.018, lat: 37.603, count: 31, offset: 1 },
+        { id: 's_gangbuk', name: '강북구', short: '강북', sido: '서울특별시', lon: 127.011, lat: 37.638, count: 16, offset: -5 },
+        { id: 's_dobong', name: '도봉구', short: '도봉', sido: '서울특별시', lon: 127.032, lat: 37.665, count: 4, offset: -8 },
+        { id: 's_nowon', name: '노원구', short: '노원', sido: '서울특별시', lon: 127.072, lat: 37.652, count: 27, offset: -2 },
+        { id: 's_eunpyeong', name: '은평구', short: '은평', sido: '서울특별시', lon: 126.929, lat: 37.619, count: 36, offset: -3 },
+        { id: 's_sdm', name: '서대문구', short: '서대문', sido: '서울특별시', lon: 126.938, lat: 37.578, count: 33, offset: 4 },
+        { id: 's_mapo', name: '마포구', short: '마포', sido: '서울특별시', lon: 126.908, lat: 37.556, count: 58, offset: 9 },
+        { id: 's_yangcheon', name: '양천구', short: '양천', sido: '서울특별시', lon: 126.856, lat: 37.523, count: 24, offset: 3 },
+        { id: 's_gangseo', name: '강서구', short: '강서', sido: '서울특별시', lon: 126.822, lat: 37.560, count: 46, offset: 6 },
+        { id: 's_guro', name: '구로구', short: '구로', sido: '서울특별시', lon: 126.856, lat: 37.492, count: 34, offset: 11 },
+        { id: 's_geumcheon', name: '금천구', short: '금천', sido: '서울특별시', lon: 126.900, lat: 37.460, count: 22, offset: 13 },
+        { id: 's_ydp', name: '영등포구', short: '영등포', sido: '서울특별시', lon: 126.912, lat: 37.521, count: 62, offset: 14 },
+        { id: 's_dongjak', name: '동작구', short: '동작', sido: '서울특별시', lon: 126.952, lat: 37.498, count: 28, offset: 5 },
+        { id: 's_gwanak', name: '관악구', short: '관악', sido: '서울특별시', lon: 126.946, lat: 37.466, count: 39, offset: 8 },
+        { id: 's_seocho', name: '서초구', short: '서초', sido: '서울특별시', lon: 127.018, lat: 37.476, count: 54, offset: 10 },
+        { id: 's_gangnam', name: '강남구', short: '강남', sido: '서울특별시', lon: 127.062, lat: 37.498, count: 96, offset: 17 },
+        { id: 's_songpa', name: '송파구', short: '송파', sido: '서울특별시', lon: 127.115, lat: 37.506, count: 61, offset: 7 },
+        { id: 's_gangdong', name: '강동구', short: '강동', sido: '서울특별시', lon: 127.145, lat: 37.546, count: 26, offset: 2 }
+      ];
+
+      function createProjector(points, width, height, pad) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const [lon, lat] of points) {
+          const x = lon * COS_LAT;
+          const y = -lat;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+        const spanX = maxX - minX;
+        const spanY = maxY - minY;
+        const scale = Math.min((width - pad * 2) / spanX, (height - pad * 2) / spanY);
+        const offsetX = (width - spanX * scale) / 2;
+        const offsetY = (height - spanY * scale) / 2;
+        return (lon, lat) => [
+          offsetX + (lon * COS_LAT - minX) * scale,
+          offsetY + (-lat - minY) * scale
+        ];
+      }
+
+      function clipPolygonHalfPlane(poly, ax, ay, nx, ny) {
+        if (!poly.length) return [];
+        const out = [];
+        for (let i = 0; i < poly.length; i++) {
+          const p = poly[i];
+          const q = poly[(i + 1) % poly.length];
+          const dp = (p[0] - ax) * nx + (p[1] - ay) * ny;
+          const dq = (q[0] - ax) * nx + (q[1] - ay) * ny;
+          const pIn = dp <= 1e-9;
+          const qIn = dq <= 1e-9;
+          if (pIn && qIn) out.push(q);
+          else if (pIn && !qIn) {
+            const t = dp / (dp - dq);
+            out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+          } else if (!pIn && qIn) {
+            const t = dp / (dp - dq);
+            out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+            out.push(q);
+          }
+        }
+        return out;
+      }
+
+      function computeVoronoiCells(sites, width, height, pad = 20) {
+        const bbox = [[-pad, -pad], [width + pad, -pad], [width + pad, height + pad], [-pad, height + pad]];
+        return sites.map((s, i) => {
+          let poly = bbox.slice();
+          for (let j = 0; j < sites.length; j++) {
+            if (i === j) continue;
+            const o = sites[j];
+            poly = clipPolygonHalfPlane(poly, (s.px + o.px) / 2, (s.py + o.py) / 2, o.px - s.px, o.py - s.py);
+            if (!poly.length) break;
+          }
+          return { id: s.id, poly };
+        });
+      }
+
+      function polyToPath(pts) {
+        if (!pts.length) return '';
+        return pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ') + ' Z';
+      }
+
+      function lineToPath(pts) {
+        if (!pts.length) return '';
+        return pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      }
+
+      const NAT_W = 340, NAT_H = 430;
+      const natProj = createProjector([...KOREA_MAINLAND, ...JEJU_POLY], NAT_W, NAT_H, 20);
+      const natMainPts = KOREA_MAINLAND.map(([lo, la]) => natProj(lo, la));
+      const natJejuPts = JEJU_POLY.map(([lo, la]) => natProj(lo, la));
+      const natUlleung = natProj(130.86, 37.50);
+      const natDokdo = natProj(131.86, 37.24);
+      const natSitesMain = CITIES_NATIONAL.filter(c => !c.isJeju).map(c => {
+        const [px, py] = natProj(c.lon, c.lat);
+        return { ...c, px, py };
+      });
+      const natSitesJeju = CITIES_NATIONAL.filter(c => c.isJeju).map(c => {
+        const [px, py] = natProj(c.lon, c.lat);
+        return { ...c, px, py };
+      });
+      const natCellsMain = computeVoronoiCells(natSitesMain, NAT_W, NAT_H, 30);
+      const natCellsJeju = computeVoronoiCells(natSitesJeju, NAT_W, NAT_H, 30);
+
+      const SEO_W = 340, SEO_H = 300;
+      const seoProj = createProjector(SEOUL_OUTLINE, SEO_W, SEO_H, 22);
+      const seoOutlinePts = SEOUL_OUTLINE.map(([lo, la]) => seoProj(lo, la));
+      const seoRiverPts = HAN_RIVER.map(([lo, la]) => seoProj(lo, la));
+      const seoSites = SEOUL_DISTRICTS.map(d => {
+        const [px, py] = seoProj(d.lon, d.lat);
+        return { ...d, px, py };
+      });
+      const seoCells = computeVoronoiCells(seoSites, SEO_W, SEO_H, 30);
+
+      const ALL_REGIONS = [...CITIES_NATIONAL, ...SEOUL_DISTRICTS];
+      function getRegionById(id) {
+        return ALL_REGIONS.find(r => r.id === id) || CITIES_NATIONAL[0];
+      }
+
+      // ============================================================
+      // 4. 상태 관리 + localStorage 유지
+      // ============================================================
+      const defaultState = {
+        scenario: 'sat_pm',
+        buttonMode: 4,
+        sampleMode: 'active',
+        spikeEnabled: false,
+        ipRegionId: 's_eunpyeong',
+        screen: 'vote',
+        selectedVoteId: 'dyn',
+        selectedReasonId: null,
+        reasonSkipped: false,
+        myRegionId: null,
+        isLocationVerified: false,
+        regionChangesUsed: 0,
+        mapView: 'national',
+        selectedCityId: 'seongnam',
+        selectedSidoFilter: '경기도',
+        cardRatio: '4:5',
+        cardTheme: 'light',
+        longPressMode: false
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          return { ...defaultState, ...JSON.parse(raw) };
+        } catch (e) {
+          return { ...defaultState };
+        }
+      }
+
+      const state = loadState();
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            selectedVoteId: state.selectedVoteId,
+            selectedReasonId: state.selectedReasonId,
+            myRegionId: state.myRegionId,
+            isLocationVerified: state.isLocationVerified,
+            regionChangesUsed: state.regionChangesUsed
+          }));
+        } catch (e) { /* ignore */ }
+      }
+
+      // 실시간 익명 티커 큐
+      let tickerLogs = [
+        "방금 · 마포구에서 '버티는 중'",
+        "1분 전 · 성남시에서 '집 가고 싶다'",
+        "2분 전 · 수원시에서 '멘탈 나감'",
+        "2분 전 · 제주시에서 '살만함'",
+        "3분 전 · 부산시에서 '집 가고 싶다'"
+      ];
+      let tickerIdx = 0;
+      let pendingRegionId = null;
+
+      // ============================================================
+      // 5. 스냅샷 & 베이지안 평균 계산
+      // ============================================================
+      function computeSnapshot() {
+        const sc = SCENARIOS[state.scenario];
+        const btns = getButtons(state.scenario, state.buttonMode);
+        const baseDist = state.buttonMode === 4 ? sc.dist4 : sc.dist3;
+        const baseTotal = state.sampleMode === 'active' ? sc.baseTotal : Math.max(48, Math.round(sc.baseTotal * 0.025));
+
+        const counts = btns.map((b, idx) => Math.max(1, Math.round(baseTotal * baseDist[idx])));
+        const votedIdx = Math.max(0, btns.findIndex(b => b.id === state.selectedVoteId));
+        counts[votedIdx] += 1;
+        const total = counts.reduce((a, b) => a + b, 0);
+
+        let weightedTemp = 0;
+        let topIdx = 0;
+        btns.forEach((b, i) => {
+          weightedTemp += b.temp * (counts[i] / total);
+          if (counts[i] > counts[topIdx]) topIdx = i;
+        });
+        const nationalTemp = Math.round(weightedTemp);
+        const topPct = Math.round((counts[topIdx] / total) * 100);
+
+        const calcCity = (city) => {
+          const isMy = state.myRegionId === city.id || (city.id === 'seoul' && state.myRegionId && state.myRegionId.startsWith('s_'));
+          const isSpiked = state.spikeEnabled && city.id === 'seongnam';
+
+          let c = city.count;
+          if (state.sampleMode === 'cold') {
+            const h = hashStr(city.id + state.scenario);
+            c = h > 0.78 ? Math.floor(5 + h * 9) : Math.floor(h * 4.2);
+          }
+          if (isMy) c += 1;
+          if (isSpiked) c += 68;
+
+          const noise = Math.round((hashStr(city.id + ':' + state.scenario) - 0.5) * 8);
+          let rawTemp = Math.max(12, Math.min(98, nationalTemp + city.offset + noise));
+          if (isMy) {
+            rawTemp = Math.round((rawTemp * Math.max(1, c - 1) + btns[votedIdx].temp) / c);
+          }
+          if (isSpiked) {
+            // 스파이크 원평균 상승 + 완충 가중치 적용
+            rawTemp = Math.min(97, Math.round(rawTemp + 15));
+          }
+
+          const verifiedPct = Math.round(24 + hashStr('v:' + city.id) * 28) + (isMy && state.isLocationVerified ? 4 : 0);
+          const defaultReason = REASON_TAGS[Math.floor(hashStr('r:' + city.id + state.scenario) * REASON_TAGS.length)];
+          const topReason = (isMy && state.selectedReasonId)
+            ? (REASON_TAGS.find(t => t.id === state.selectedReasonId) || defaultReason).label
+            : defaultReason.label;
+
+          return {
+            ...city,
+            count: c,
+            rawTemp,
+            isFallback: c < 5,
+            isSpiked,
+            verifiedPct: Math.min(82, verifiedPct),
+            topReason
+          };
+        };
+
+        const natRaw = CITIES_NATIONAL.map(calcCity);
+        const seoRaw = SEOUL_DISTRICTS.map(calcCity);
+
+        const sidoAcc = {};
+        natRaw.forEach(c => {
+          if (!sidoAcc[c.sido]) sidoAcc[c.sido] = { sum: 0, w: 0 };
+          const w = Math.max(1, c.count);
+          sidoAcc[c.sido].sum += c.rawTemp * w;
+          sidoAcc[c.sido].w += w;
+        });
+        const sidoAvg = {};
+        Object.keys(sidoAcc).forEach(k => {
+          sidoAvg[k] = Math.round(sidoAcc[k].sum / sidoAcc[k].w);
+        });
+        sidoAvg['서울특별시'] = Math.round(
+          seoRaw.reduce((a, d) => a + d.rawTemp * Math.max(1, d.count), 0) /
+          seoRaw.reduce((a, d) => a + Math.max(1, d.count), 0)
+        );
+
+        const finalize = (c) => {
+          const parentAvg = sidoAvg[c.sido] ?? nationalTemp;
+          const bayesTemp = bayesAdjust(c.isSpiked ? Math.round(c.count * 0.45) : c.count, c.rawTemp, nationalTemp, BAYES_M);
+          const displayTemp = c.isFallback ? parentAvg : Math.round(bayesTemp);
+          return {
+            ...c,
+            parentAvg,
+            bayesTemp: Number(bayesTemp.toFixed(1)),
+            displayTemp
+          };
+        };
+
+        const natCities = natRaw.map(finalize);
+        const seoDistricts = seoRaw.map(finalize);
+
+        const eligible = natCities.filter(c => !c.isFallback);
+        const pool = eligible.length >= 3 ? eligible : natCities;
+        const hotTop5 = [...pool].sort((a, b) => b.bayesTemp - a.bayesTemp).slice(0, 5);
+
+        const trendSeries = sc.trend.slice(0, 5).concat([nationalTemp]);
+        const delta1h = trendSeries[5] - trendSeries[4];
+
+        const topReasonObj = state.selectedReasonId
+          ? REASON_TAGS.find(t => t.id === state.selectedReasonId)
+          : REASON_TAGS[0];
+
+        return {
+          sc,
+          btns,
+          votedBtn: btns[votedIdx],
+          counts,
+          total,
+          nationalTemp,
+          topBtn: btns[topIdx],
+          topPct,
+          natCities,
+          seoDistricts,
+          sidoAvg,
+          hotTop5,
+          trendSeries,
+          delta1h,
+          globalTopReason: topReasonObj ? topReasonObj.label : '업무·공부'
+        };
+      }
+
+      // ============================================================
+      // 6. DOM 유틸 · 토스트 · 복사
+      // ============================================================
+      const $ = (id) => document.getElementById(id);
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function copyTextSafe(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('한 줄 요약을 복사했어요!');
+        } catch (e) {
+          showToast('복사에 실패했어요');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function buildShareSummaryText(snap) {
+        const hottest = snap.hotTop5[0];
+        const myLoc = state.myRegionId ? ` · 내 동네 ${getRegionById(state.myRegionId).short}` : '';
+        return `${snap.sc.dateTag} 전국 현타 온도 ${snap.nationalTemp}℃ · ${snap.total.toLocaleString()}명 중 ${snap.topPct}%가 '${snap.topBtn.label}' / 최고 ${hottest.name} ${hottest.displayTemp}℃(보정) · 1위 이유 ${snap.globalTopReason}${myLoc}`;
+      }
+
+      // ============================================================
+      // 7. 화면 1 렌더링
+      // ============================================================
+      function updateMiniThermo(temp, labelText) {
+        const color = getTempColor(temp);
+        const clamped = Math.max(8, Math.min(100, temp));
+        $('miniThermoFill').style.width = `${clamped}%`;
+        $('miniThermoFill').style.background = color;
+        $('miniThermoStem').setAttribute('fill', color);
+        $('miniThermoBulb').setAttribute('fill', color);
+        const stemY = 30 - (clamped / 100) * 24;
+        $('miniThermoStem').setAttribute('y', stemY.toFixed(1));
+        $('miniThermoStem').setAttribute('height', (33 - stemY).toFixed(1));
+        $('miniThermoValue').textContent = `${Math.round(temp)}℃`;
+        $('miniThermoValue').style.color = color;
+        if (labelText) $('miniThermoLabel').textContent = labelText;
+      }
+
+      function renderVoteScreen() {
+        const snap = computeSnapshot();
+        $('voteLiveCount').textContent = `최근 3시간 ${(snap.total - 1).toLocaleString()}명 참여`;
+        $('voteDateTag').textContent = snap.sc.dateTag;
+        $('voteHeadline').textContent = snap.sc.headline;
+
+        const container = $('voteButtonsContainer');
+        container.className = state.buttonMode === 4 ? 'vote-buttons-4' : 'vote-buttons-3';
+        container.innerHTML = '';
+
+        snap.btns.forEach(btn => {
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'vote-card' + (state.selectedVoteId === btn.id ? ' selected' : '');
+          el.style.setProperty('--btn-color', btn.color);
+
+          if (state.buttonMode === 4) {
+            el.innerHTML = `
+              <span class="vote-emoji">${btn.emoji}</span>
+              <span class="vote-label">${btn.label}</span>
+              <span class="vote-sub-hint">${btn.sub}</span>
+              <span class="vote-temp-pill" style="color:${btn.color}">${btn.temp}℃</span>
+            `;
+          } else {
+            el.innerHTML = `
+              <div class="vote-card-left">
+                <span class="vote-emoji">${btn.emoji}</span>
+                <div>
+                  <div class="vote-label">${btn.label}</div>
+                  <div class="vote-sub-hint">${btn.sub}</div>
+                </div>
+              </div>
+              <span class="vote-temp-pill" style="color:${btn.color}">${btn.temp}℃</span>
+            `;
+          }
+
+          el.addEventListener('mouseenter', () => updateMiniThermo(btn.temp, `'${btn.label}' 선택 시 체감`));
+          el.addEventListener('click', () => {
+            state.selectedVoteId = btn.id;
+            state.reasonSkipped = false;
+            saveState();
+            const locName = state.myRegionId ? getRegionById(state.myRegionId).short : '익명';
+            tickerLogs.unshift(`방금 · ${locName}에서 '${btn.label}'`);
+            tickerLogs = tickerLogs.slice(0, 7);
+            tickerIdx = 0;
+            goScreen('result', true);
+          });
+          container.appendChild(el);
+        });
+
+        updateMiniThermo(snap.nationalTemp, '버튼에 손을 올리면 온도가 반응해요');
+      }
+
+      // ============================================================
+      // 8. 화면 2 렌더링 (스파크라인 + 지도 + 베이지안 TOP 5 + 하이브리드)
+      // ============================================================
+      let animRaf = null;
+      function animateTempNumber(targetTemp) {
+        cancelAnimationFrame(animRaf);
+        const start = performance.now();
+        const duration = 500;
+        const arc = $('gaugeActiveArc');
+        const totalLen = 301.6;
+        const numEl = $('gaugeTempValue');
+        const wrapEl = $('gaugeNumberWrap');
+
+        const step = (now) => {
+          const p = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const current = Math.round(targetTemp * eased);
+          numEl.textContent = String(current);
+          wrapEl.style.color = getTempColor(current);
+          arc.style.strokeDashoffset = String((totalLen * (1 - current / 100)).toFixed(2));
+          if (p < 1) animRaf = requestAnimationFrame(step);
+        };
+        animRaf = requestAnimationFrame(step);
+      }
+
+      function renderSparkline(series, delta) {
+        const svg = $('sparklineSvg');
+        const W = 300, H = 58, padX = 16, padY = 12;
+        const minV = Math.min(...series) - 4;
+        const maxV = Math.max(...series) + 4;
+        const span = Math.max(1, maxV - minV);
+        const pts = series.map((v, i) => [
+          padX + (i / (series.length - 1)) * (W - padX * 2),
+          padY + (1 - (v - minV) / span) * (H - padY * 2 - 6)
+        ]);
+        const lineD = lineToPath(pts);
+        const areaD = `${lineD} L${pts[pts.length - 1][0].toFixed(1)},${H - 10} L${pts[0][0].toFixed(1)},${H - 10} Z`;
+        const strokeColor = getTempColor(series[series.length - 1]);
+        const labels = ['-5h', '-4h', '-3h', '-2h', '-1h', '지금'];
+
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="${areaD}" fill="url(#sparkGrad)"/>
+          <path d="${lineD}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${pts.map((p, i) => `
+            <circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === pts.length - 1 ? 4.2 : 2.5}" fill="${i === pts.length - 1 ? strokeColor : '#FFFFFF'}" stroke="${strokeColor}" stroke-width="1.8"/>
+            <text x="${p[0].toFixed(1)}" y="${H - 1}" font-size="8.5" fill="#8B95A1" font-weight="600" text-anchor="middle">${labels[i]}</text>
+          `).join('')}
+        `;
+
+        const dEl = $('sparklineDelta');
+        const sign = delta > 0 ? '+' : '';
+        dEl.textContent = `1시간 전 대비 ${sign}${delta}℃`;
+        dEl.style.background = delta > 0 ? '#FFF0F1' : delta < 0 ? '#E8F3FF' : '#EDF0F4';
+        dEl.style.color = delta > 0 ? '#E11D48' : delta < 0 ? '#1B64DA' : '#4E5968';
+      }
+
+      function renderSvgMap(snap) {
+        const svg = $('koreaMapSvg');
+        const isSeoul = state.mapView === 'seoul';
+        svg.setAttribute('viewBox', isSeoul ? `0 0 ${SEO_W} ${SEO_H}` : `0 0 ${NAT_W} ${NAT_H}`);
+        $('mapCardTitle').textContent = isSeoul ? '서울 25개 자치구 온도 지도' : '전국 시·군 온도 지도';
+        $('tabMapNational').classList.toggle('active', !isSeoul);
+        $('tabMapSeoul').classList.toggle('active', isSeoul);
+        $('btnMapBack').style.display = isSeoul ? 'inline-flex' : 'none';
+        $('mapHintPill').textContent = isSeoul ? '구를 눌러 상세 비교 확인' : '서울 누르면 25구 확대';
+
+        let html = '';
+        if (!isSeoul) {
+          const mainPath = polyToPath(natMainPts);
+          const jejuPath = polyToPath(natJejuPts);
+          html += `
+            <defs>
+              <clipPath id="clipMainland"><path d="${mainPath}"/></clipPath>
+              <clipPath id="clipJeju"><path d="${jejuPath}"/></clipPath>
+            </defs>
+            <path d="${mainPath}" fill="#E5E8EB"/>
+            <path d="${jejuPath}" fill="#E5E8EB"/>
+            <g clip-path="url(#clipMainland)">
+          `;
+
+          natCellsMain.forEach(cell => {
+            const city = snap.natCities.find(c => c.id === cell.id);
+            if (!city) return;
+            const isSel = state.selectedCityId === city.id;
+            const isMy = state.myRegionId === city.id || (city.id === 'seoul' && state.myRegionId && state.myRegionId.startsWith('s_'));
+            const stroke = isSel ? '#191F28' : city.isSpiked ? '#BE123C' : city.isFallback ? '#6B7684' : 'rgba(255,255,255,0.85)';
+            const dash = city.isFallback ? 'stroke-dasharray="2.5 2"' : '';
+            html += `<path class="map-cell" data-city-id="${city.id}" d="${polyToPath(cell.poly)}" fill="${getTempColor(city.displayTemp)}" fill-opacity="${city.isFallback ? '0.45' : '0.92'}" stroke="${stroke}" stroke-width="${isSel || city.isSpiked ? '2.4' : '0.9'}" ${dash}/>`;
+            if (isMy) {
+              const p = natProj(city.lon, city.lat);
+              html += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="#191F28" stroke="#FFFFFF" stroke-width="1.6" pointer-events="none"/>`;
+            }
+          });
+          html += `</g><g clip-path="url(#clipJeju)">`;
+          natCellsJeju.forEach(cell => {
+            const city = snap.natCities.find(c => c.id === cell.id);
+            if (!city) return;
+            const isSel = state.selectedCityId === city.id;
+            const dash = city.isFallback ? 'stroke-dasharray="2.5 2"' : '';
+            html += `<path class="map-cell" data-city-id="${city.id}" d="${polyToPath(cell.poly)}" fill="${getTempColor(city.displayTemp)}" fill-opacity="${city.isFallback ? '0.45' : '0.92'}" stroke="${isSel ? '#191F28' : 'rgba(255,255,255,0.85)'}" stroke-width="${isSel ? '2.2' : '0.9'}" ${dash}/>`;
+          });
+          html += `</g>
+            <path d="${mainPath}" fill="none" stroke="rgba(25,31,40,0.22)" stroke-width="1.2" pointer-events="none"/>
+            <path d="${jejuPath}" fill="none" stroke="rgba(25,31,40,0.22)" stroke-width="1.2" pointer-events="none"/>
+            <circle cx="${natUlleung[0].toFixed(1)}" cy="${natUlleung[1].toFixed(1)}" r="3.6" fill="${getTempColor(snap.sidoAvg['경상북도'] || 50)}" stroke="#FFFFFF" stroke-width="1"/>
+            <circle cx="${natDokdo[0].toFixed(1)}" cy="${natDokdo[1].toFixed(1)}" r="2" fill="${getTempColor(snap.sidoAvg['경상북도'] || 50)}" stroke="#FFFFFF" stroke-width="0.7"/>
+          `;
+          ['seoul', 'seongnam', 'gangneung', 'daejeon', 'daegu', 'gwangju', 'busan', 'jeju_city'].forEach(id => {
+            const c = snap.natCities.find(x => x.id === id);
+            if (!c) return;
+            const [lx, ly] = natProj(c.lon, c.lat);
+            const label = c.isSpiked ? `⚡${c.short}` : c.short;
+            html += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" font-size="9.2" font-weight="800" fill="#FFFFFF" stroke="rgba(25,31,40,0.68)" stroke-width="2.4" paint-order="stroke" text-anchor="middle" pointer-events="none">${label}</text>`;
+          });
+        } else {
+          const seoPath = polyToPath(seoOutlinePts);
+          const riverPath = lineToPath(seoRiverPts);
+          html += `<defs><clipPath id="clipSeoul"><path d="${seoPath}"/></clipPath></defs><path d="${seoPath}" fill="#E5E8EB"/><g clip-path="url(#clipSeoul)">`;
+          seoCells.forEach(cell => {
+            const d = snap.seoDistricts.find(x => x.id === cell.id);
+            if (!d) return;
+            const isSel = state.selectedCityId === d.id;
+            const isMy = state.myRegionId === d.id;
+            const dash = d.isFallback ? 'stroke-dasharray="2.5 2"' : '';
+            html += `<path class="map-cell" data-city-id="${d.id}" d="${polyToPath(cell.poly)}" fill="${getTempColor(d.displayTemp)}" fill-opacity="${d.isFallback ? '0.45' : '0.92'}" stroke="${isSel ? '#191F28' : d.isFallback ? '#6B7684' : 'rgba(255,255,255,0.9)'}" stroke-width="${isSel ? '2.4' : '1.1'}" ${dash}/>`;
+            if (isMy) {
+              const p = seoProj(d.lon, d.lat);
+              html += `<circle cx="${p[0].toFixed(1)}" cy="${(p[1] - 9).toFixed(1)}" r="4" fill="#191F28" stroke="#FFFFFF" stroke-width="1.4" pointer-events="none"/>`;
+            }
+          });
+          html += `<path d="${riverPath}" fill="none" stroke="#DCEBFF" stroke-width="11" stroke-linecap="round" pointer-events="none"/><path d="${riverPath}" fill="none" stroke="#9FC5FE" stroke-width="5.5" stroke-linecap="round" pointer-events="none"/></g><path d="${seoPath}" fill="none" stroke="rgba(25,31,40,0.28)" stroke-width="1.5" pointer-events="none"/>`;
+          snap.seoDistricts.forEach(d => {
+            const [lx, ly] = seoProj(d.lon, d.lat);
+            html += `<text x="${lx.toFixed(1)}" y="${(ly + 2.5).toFixed(1)}" font-size="8.4" font-weight="800" fill="#FFFFFF" stroke="rgba(25,31,40,0.68)" stroke-width="2.2" paint-order="stroke" text-anchor="middle" pointer-events="none">${d.short}</text>`;
+          });
+        }
+
+        svg.innerHTML = html;
+        svg.querySelectorAll('.map-cell').forEach(path => {
+          const cid = path.getAttribute('data-city-id');
+          path.addEventListener('click', () => {
+            if (!isSeoul && cid === 'seoul') {
+              state.mapView = 'seoul';
+              state.selectedCityId = (state.myRegionId && state.myRegionId.startsWith('s_')) ? state.myRegionId : 's_gangnam';
+              renderResultScreen(false);
+              showToast('서울 25개 구로 확대했어요!');
+              return;
+            }
+            state.selectedCityId = cid;
+            renderResultScreen(false);
+            openCityDetailSheet(cid);
+          });
+        });
+      }
+
+      function renderResultScreen(withAnim = true) {
+        const snap = computeSnapshot();
+        const st = getTempStatus(snap.nationalTemp);
+        const badge = $('resultStatusBadge');
+        badge.textContent = st.label;
+        badge.style.background = st.bg;
+        badge.style.color = st.color;
+
+        if (withAnim) animateTempNumber(snap.nationalTemp);
+        else {
+          $('gaugeTempValue').textContent = String(snap.nationalTemp);
+          $('gaugeNumberWrap').style.color = getTempColor(snap.nationalTemp);
+          $('gaugeActiveArc').style.strokeDashoffset = String((301.6 * (1 - snap.nationalTemp / 100)).toFixed(2));
+        }
+
+        $('heroSummary').textContent = `${snap.total.toLocaleString()}명 중 ${snap.topPct}%가 '${snap.topBtn.label}'`;
+        $('heroMetaLine').textContent = `최근 3시간 · 시뮬레이션 ${snap.total.toLocaleString()}명 참여 · ${snap.sc.timeOnly} 기준`;
+        $('heroOneLiner').textContent = snap.sc.oneLiner;
+        $('myVoteChip').innerHTML = `${snap.votedBtn.emoji} 나는 [${snap.votedBtn.label}] 찍음`;
+        $('myVerifiedBadge').style.display = state.isLocationVerified ? 'inline-flex' : 'none';
+
+        renderSparkline(snap.trendSeries, snap.delta1h);
+
+        // 이유 태그
+        const reasonBox = $('reasonTagBox');
+        reasonBox.style.display = state.reasonSkipped ? 'none' : 'block';
+        $('reasonChips').innerHTML = REASON_TAGS.map(t =>
+          `<button type="button" class="reason-chip ${state.selectedReasonId === t.id ? 'active' : ''}" data-reason="${t.id}">${t.label}</button>`
+        ).join('');
+        $('reasonChips').querySelectorAll('.reason-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedReasonId = btn.getAttribute('data-reason');
+            saveState();
+            renderResultScreen(false);
+            showToast(`이유 태그 '${REASON_TAGS.find(x => x.id === state.selectedReasonId).label}' 반영!`);
+          });
+        });
+
+        // 누적 바
+        const sBar = $('stackedBar');
+        const sLeg = $('stackedLegend');
+        sLeg.className = 'stacked-legend' + (state.buttonMode === 3 ? ' three' : '');
+        sBar.innerHTML = '';
+        sLeg.innerHTML = '';
+        snap.btns.forEach((b, i) => {
+          const pct = Math.round((snap.counts[i] / snap.total) * 100);
+          sBar.innerHTML += `<div class="stacked-seg" style="width:${pct}%; background:${b.color};"></div>`;
+          sLeg.innerHTML += `<div class="legend-item"><span class="legend-dot" style="background:${b.color};"></span><span class="legend-name">${b.label}</span><span class="legend-pct">${pct}%</span></div>`;
+        });
+
+        // 스파이크 알림 바
+        $('spikeAlertBar').classList.toggle('show', state.spikeEnabled);
+
+        // 지도 + 도시 요약
+        const pool = state.mapView === 'seoul' ? snap.seoDistricts : snap.natCities;
+        const selCity = pool.find(c => c.id === state.selectedCityId) || pool[0];
+        state.selectedCityId = selCity.id;
+        renderSvgMap(snap);
+
+        $('detailCityName').textContent = selCity.name;
+        $('detailCitySido').textContent = selCity.sido;
+        $('detailSpikeBadge').style.display = selCity.isSpiked ? 'inline-block' : 'none';
+        const tb = $('detailCityTemp');
+        tb.textContent = `${selCity.displayTemp}℃`;
+        tb.style.background = getTempColor(selCity.displayTemp);
+        $('detailCityDesc').textContent = `표본 ${selCity.count}명 · 위치 확인 ${selCity.verifiedPct}% · 1위 이유 '${selCity.topReason}'`;
+        $('detailBayesLine').textContent = `원평균 ${selCity.rawTemp}℃ → 보정 ${selCity.bayesTemp}℃ (표본 ${selCity.count}명, m=${BAYES_M})`;
+
+        const fb = $('detailFallbackBanner');
+        if (selCity.isFallback) {
+          fb.style.display = 'inline-flex';
+          fb.textContent = `아직 집계 중 (${selCity.sido} 평균 ${selCity.parentAvg}℃ 참고 반영)`;
+        } else {
+          fb.style.display = 'none';
+        }
+
+        // 베이지안 TOP 5 가로 바 리스트
+        $('hotTop5List').innerHTML = snap.hotTop5.map((c, idx) => `
+          <button type="button" class="rank-bar-item" data-rank-id="${c.id}">
+            <div class="rank-bar-top">
+              <span class="rank-bar-left"><span class="rank-num">${idx + 1}</span>${c.name}${c.isSpiked ? ' <span class="badge-spike">급상승</span>' : ''}</span>
+              <span class="rank-bar-right" style="color:${getTempColor(c.displayTemp)}">${c.bayesTemp}℃</span>
+            </div>
+            <div class="rank-track"><div class="rank-fill" style="width:${Math.min(100, c.displayTemp)}%; background:${getTempColor(c.displayTemp)};"></div></div>
+            <div class="rank-bar-sub">원평균 ${c.rawTemp}℃ → 보정 ${c.bayesTemp}℃ (표본 ${c.count}명) · 1위 '${c.topReason}'</div>
+          </button>
+        `).join('');
+        $('hotTop5List').querySelectorAll('.rank-bar-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-rank-id');
+            state.mapView = 'national';
+            state.selectedCityId = id;
+            renderResultScreen(false);
+            openCityDetailSheet(id);
+          });
+        });
+
+        // IP 추천 칩
+        const ipR = getRegionById(state.ipRegionId);
+        $('ipSuggestText').innerHTML = `혹시 <strong>${ipR.sido === '서울특별시' && ipR.id.startsWith('s_') ? '서울 ' + ipR.name : ipR.name}</strong> 근처인가요?`;
+        const remain = Math.max(0, MAX_REGION_CHANGES - state.regionChangesUsed);
+        $('cooldownStatusText').textContent = `동네 변경 잔여 ${remain}/${MAX_REGION_CHANGES}회 (하루 기준)`;
+
+        // 시·도 → 시 2탭 칩
+        const sidoList = ['서울특별시', '경기도', '부산광역시', '대구광역시', '대전광역시', '광주광역시', '제주도'];
+        $('sidoFilterChips').innerHTML = sidoList.map(sd =>
+          `<button type="button" class="quick-chip ${state.selectedSidoFilter === sd ? 'active' : ''}" data-sido="${sd}">${sd.replace('특별시', '').replace('광역시', '')}</button>`
+        ).join('');
+        $('sidoFilterChips').querySelectorAll('.quick-chip').forEach(b => {
+          b.addEventListener('click', () => {
+            state.selectedSidoFilter = b.getAttribute('data-sido');
+            renderResultScreen(false);
+          });
+        });
+
+        const subCities = state.selectedSidoFilter === '서울특별시'
+          ? SEOUL_DISTRICTS.slice(0, 10)
+          : CITIES_NATIONAL.filter(c => c.sido === state.selectedSidoFilter).slice(0, 10);
+        $('cityOfSidoChips').innerHTML = subCities.map(c =>
+          `<button type="button" class="quick-chip ${state.myRegionId === c.id ? 'active' : ''}" data-pick-reg="${c.id}">${c.short}</button>`
+        ).join('');
+        $('cityOfSidoChips').querySelectorAll('.quick-chip').forEach(b => {
+          b.addEventListener('click', () => requestSelectRegion(b.getAttribute('data-pick-reg'), false));
+        });
+
+        if (state.myRegionId) {
+          const r = getRegionById(state.myRegionId);
+          $('myRegionBanner').style.display = 'flex';
+          $('myRegionText').textContent = `📍 내 지역: ${r.sido === '서울특별시' && r.id.startsWith('s_') ? '서울 ' + r.name : r.name}${state.isLocationVerified ? ' (위치 확인)' : ''}`;
+        } else {
+          $('myRegionBanner').style.display = 'none';
+        }
+      }
+
+      // ============================================================
+      // 9. 도시 상세 바텀시트 & 하이브리드 동네 변경 로직
+      // ============================================================
+      function openCityDetailSheet(cityId) {
+        const snap = computeSnapshot();
+        const c = snap.seoDistricts.find(x => x.id === cityId) || snap.natCities.find(x => x.id === cityId);
+        if (!c) return;
+        $('sheetCityTitle').textContent = `${c.name} · ${c.sido}`;
+        $('sheetCityBadges').innerHTML = [
+          c.isFallback ? `<span class="fallback-banner">아직 집계 중 (상위 평균 반영)</span>` : '',
+          c.isSpiked ? `<span class="badge-spike">급상승 스파이크 · 완충 적용</span>` : ''
+        ].join('');
+        $('sheetCityStats').innerHTML = `
+          <div class="detail-stat"><small>베이지안 보정 온도</small><strong style="color:${getTempColor(c.displayTemp)}">${c.bayesTemp}℃</strong></div>
+          <div class="detail-stat"><small>원평균 온도</small><strong>${c.rawTemp}℃</strong></div>
+          <div class="detail-stat"><small>참여 표본수</small><strong>${c.count}명</strong></div>
+          <div class="detail-stat"><small>위치 확인 표 비율</small><strong>${c.verifiedPct}%</strong></div>
+        `;
+        $('sheetCityNote').innerHTML = `
+          <strong>1순위 이유 태그: ${c.topReason}</strong>
+          <span>표본 보정 공식: (${c.count}/(${c.count}+${BAYES_M})) × ${c.rawTemp} + (${BAYES_M}/(${c.count}+${BAYES_M})) × ${snap.nationalTemp} = ${c.bayesTemp}℃</span>
+        `;
+        $('btnSetSheetCityAsMine').onclick = () => {
+          $('citySheet').classList.remove('open');
+          requestSelectRegion(c.id, false);
+        };
+        $('citySheet').classList.add('open');
+      }
+
+      function requestSelectRegion(regionId, verifiedByGps) {
+        if (state.myRegionId !== regionId && state.regionChangesUsed >= MAX_REGION_CHANGES) {
+          showToast('오늘 동네 변경 2회를 모두 썼어요 (패널에서 초기화 가능)');
+          return;
+        }
+        const ipR = getRegionById(state.ipRegionId);
+        const targetR = getRegionById(regionId);
+        const isFar = !verifiedByGps && ipR.sido !== targetR.sido;
+        if (isFar) {
+          pendingRegionId = regionId;
+          $('mismatchHeadline').textContent = `지금 접속 지역은 ${ipR.sido.replace('특별시', '').replace('광역시', '')} 근처로 보이는데, ${targetR.name}로 찍을까요?`;
+          $('ipMismatchSheet').classList.add('open');
+          return;
+        }
+        applySelectRegion(regionId, verifiedByGps);
+      }
+
+      function applySelectRegion(regionId, verifiedByGps) {
+        const changed = state.myRegionId !== regionId;
+        state.myRegionId = regionId;
+        state.isLocationVerified = verifiedByGps;
+        if (changed) state.regionChangesUsed = Math.min(MAX_REGION_CHANGES, state.regionChangesUsed + 1);
+        state.mapView = regionId.startsWith('s_') ? 'seoul' : 'national';
+        state.selectedCityId = regionId;
+        saveState();
+        $('autocompleteList').classList.remove('open');
+        $('regionSearchInput').value = '';
+        renderResultScreen(false);
+        showToast(`${getRegionById(regionId).name} 선택 완료${verifiedByGps ? ' (위치 확인)' : ''}`);
+      }
+
+      // ============================================================
+      // 10. 순수 Canvas 2D 캡처 카드 (스파크라인 + 베이지안 1위 + 미니 지도)
+      // ============================================================
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function renderShareCardCanvas() {
+        const canvas = $('shareCardCanvas');
+        const ctx = canvas.getContext('2d');
+        const is45 = state.cardRatio === '4:5';
+        const W = 1080, H = is45 ? 1350 : 1080;
+        canvas.width = W;
+        canvas.height = H;
+
+        const dark = state.cardTheme === 'dark';
+        const snap = computeSnapshot();
+        const fontFam = 'Pretendard, -apple-system, BlinkMacSystemFont, sans-serif';
+
+        if (dark) {
+          const g = ctx.createLinearGradient(0, 0, W, H);
+          g.addColorStop(0, '#101622');
+          g.addColorStop(1, '#1B2234');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+        } else {
+          ctx.fillStyle = '#F2F4F6';
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        const txtMain = dark ? '#FFFFFF' : '#191F28';
+        const txtSub = dark ? '#B0B8C1' : '#4E5968';
+        const txtCap = '#8B95A1';
+        const padX = 54, cardY = 54, cardH = H - 108;
+
+        drawRoundedRect(ctx, padX, cardY, W - padX * 2, cardH, 48);
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : '#FFFFFF';
+        ctx.fill();
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(25,31,40,0.05)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 상단 헤더
+        ctx.textAlign = 'left';
+        ctx.fillStyle = dark ? '#60A5FA' : '#3182F6';
+        ctx.font = `700 28px ${fontFam}`;
+        ctx.fillText(snap.sc.dateTag, padX + 50, cardY + 74);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = txtSub;
+        ctx.font = `700 28px ${fontFam}`;
+        ctx.fillText('지금 현타 온도계', W - padX - 50, cardY + 74);
+
+        // 대형 온도 + 한 줄 평
+        const tempColor = getTempColor(snap.nationalTemp);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = tempColor;
+        ctx.font = `800 ${is45 ? 160 : 124}px ${fontFam}`;
+        ctx.fillText(`${snap.nationalTemp}℃`, W / 2, cardY + (is45 ? 242 : 196));
+
+        ctx.fillStyle = txtMain;
+        ctx.font = `800 ${is45 ? 38 : 32}px ${fontFam}`;
+        ctx.fillText(`${snap.total.toLocaleString()}명 중 ${snap.topPct}%가 '${snap.topBtn.label}'`, W / 2, cardY + (is45 ? 306 : 252));
+
+        // 6시간 스파크라인 (Canvas 도형)
+        const spW = 540, spH = 64, spX = (W - spW) / 2, spY = cardY + (is45 ? 336 : 274);
+        const sMin = Math.min(...snap.trendSeries) - 4;
+        const sMax = Math.max(...snap.trendSeries) + 4;
+        const sPts = snap.trendSeries.map((v, i) => [
+          spX + (i / (snap.trendSeries.length - 1)) * spW,
+          spY + (1 - (v - sMin) / Math.max(1, sMax - sMin)) * (spH - 12) + 6
+        ]);
+        ctx.beginPath();
+        sPts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.strokeStyle = tempColor;
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // 미니 보로노이 지도
+        const mapW = 340, mapH = is45 ? 410 : 320;
+        const mapX = (W - mapW) / 2, mapY = spY + (is45 ? 88 : 74);
+        const cProj = createProjector([...KOREA_MAINLAND, ...JEJU_POLY], mapW, mapH, 16);
+        const cMain = KOREA_MAINLAND.map(([lo, la]) => cProj(lo, la));
+        const cSites = CITIES_NATIONAL.filter(c => !c.isJeju).map(c => {
+          const [px, py] = cProj(c.lon, c.lat);
+          return { ...c, px, py };
+        });
+        const cCells = computeVoronoiCells(cSites, mapW, mapH, 24);
+        ctx.save();
+        ctx.translate(mapX, mapY);
+        ctx.beginPath();
+        cMain.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.closePath();
+        ctx.clip();
+        cCells.forEach(cell => {
+          const city = snap.natCities.find(x => x.id === cell.id);
+          if (!city || !cell.poly.length) return;
+          ctx.beginPath();
+          cell.poly.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+          ctx.closePath();
+          ctx.globalAlpha = city.isFallback ? 0.45 : 0.94;
+          ctx.fillStyle = getTempColor(city.displayTemp);
+          ctx.fill();
+        });
+        ctx.restore();
+
+        // 도장 스탬프
+        ctx.save();
+        ctx.translate(W / 2 + 215, mapY + 120);
+        ctx.rotate(-0.16);
+        const stampText = `나는 [${snap.votedBtn.label}] 찍음`;
+        ctx.font = `800 24px ${fontFam}`;
+        const stW = Math.max(250, ctx.measureText(stampText).width + 44);
+        drawRoundedRect(ctx, -stW / 2, -28, stW, 56, 16);
+        ctx.fillStyle = dark ? 'rgba(16,22,34,0.88)' : 'rgba(255,255,255,0.96)';
+        ctx.fill();
+        ctx.strokeStyle = tempColor;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.fillStyle = tempColor;
+        ctx.textAlign = 'center';
+        ctx.fillText(stampText, 0, 9);
+        ctx.restore();
+
+        // 하단 핵심 2칩 (TOP 1 도시 + 1순위 이유 태그)
+        const chipY = mapY + mapH + (is45 ? 36 : 22);
+        const chipW = 412, chipH = 82;
+        const hottest = snap.hotTop5[0];
+        const drawChip = (x, label, value, accentColor) => {
+          drawRoundedRect(ctx, x, chipY, chipW, chipH, 20);
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : '#F2F4F6';
+          ctx.fill();
+          ctx.textAlign = 'left';
+          ctx.fillStyle = txtCap;
+          ctx.font = `600 21px ${fontFam}`;
+          ctx.fillText(label, x + 24, chipY + 32);
+          ctx.fillStyle = accentColor || txtMain;
+          ctx.font = `800 27px ${fontFam}`;
+          ctx.fillText(value, x + 24, chipY + 64);
+        };
+        drawChip(padX + 50, '가장 뜨거운 도시 (보정)', `${hottest.name} ${hottest.bayesTemp}℃`, getTempColor(hottest.displayTemp));
+        drawChip(W - padX - 50 - chipW, '1순위 이유 태그', snap.globalTopReason, txtMain);
+
+        // 하단 브랜드 텍스트 (외부 URL 금지)
+        ctx.textAlign = 'center';
+        ctx.fillStyle = txtCap;
+        ctx.font = `600 24px ${fontFam}`;
+        ctx.fillText('토스 · 지금 현타 온도계', W / 2, H - cardY - 40);
+
+        if (state.longPressMode) {
+          $('longPressImg').src = canvas.toDataURL('image/png');
+        }
+      }
+
+      function syncCardPreviewMode() {
+        const canvas = $('shareCardCanvas');
+        const img = $('longPressImg');
+        const guide = $('longPressGuide');
+        const btn = $('btnToggleLongPress');
+        if (state.longPressMode) {
+          img.src = canvas.toDataURL('image/png');
+          canvas.style.display = 'none';
+          img.style.display = 'block';
+          guide.style.display = 'block';
+          btn.classList.add('active');
+          btn.textContent = '캔버스 보기로 전환';
+        } else {
+          canvas.style.display = 'block';
+          img.style.display = 'none';
+          guide.style.display = 'none';
+          btn.classList.remove('active');
+          btn.textContent = '길게 눌러 저장 모드';
+        }
+      }
+
+      // ============================================================
+      // 11. 화면 전환 & 이벤트 바인딩
+      // ============================================================
+      function goScreen(target, withAnim = false) {
+        if (target === 'card') {
+          if (state.screen !== 'result') goScreen('result', false);
+          openCardSheet();
+          return;
+        }
+        state.screen = target;
+        $('screenVote').classList.toggle('active', target === 'vote');
+        $('screenResult').classList.toggle('active', target === 'result');
+        $('bottomCtaBar').classList.toggle('visible', target === 'result');
+        $('appScroll').scrollTop = 0;
+
+        document.querySelectorAll('#ctrlScreen .ctrl-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-go') === target));
+        if (target === 'vote') renderVoteScreen();
+        else renderResultScreen(withAnim);
+      }
+
+      function openCardSheet() {
+        $('cardSheet').classList.add('open');
+        renderShareCardCanvas();
+        syncCardPreviewMode();
+        document.querySelectorAll('#ctrlScreen .ctrl-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-go') === 'card'));
+      }
+
+      function closeCardSheet() {
+        $('cardSheet').classList.remove('open');
+        document.querySelectorAll('#ctrlScreen .ctrl-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-go') === state.screen));
+      }
+
+      // 실시간 티커 순환 (3.6초 간격)
+      setInterval(() => {
+        if (state.screen !== 'result') return;
+        tickerIdx = (tickerIdx + 1) % tickerLogs.length;
+        const el = $('liveTickerText');
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.textContent = tickerLogs[tickerIdx];
+        el.style.animation = 'tickerFade 0.3s ease';
+      }, 3600);
+
+      // 검토 패널 이벤트
+      document.querySelectorAll('#ctrlScenario .ctrl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.scenario = btn.getAttribute('data-scenario');
+          document.querySelectorAll('#ctrlScenario .ctrl-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (state.screen === 'vote') renderVoteScreen();
+          else renderResultScreen(true);
+          if ($('cardSheet').classList.contains('open')) renderShareCardCanvas();
+        });
+      });
+
+      document.querySelectorAll('#ctrlBtnMode .ctrl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.buttonMode = Number(btn.getAttribute('data-btnmode'));
+          if (state.buttonMode === 3 && state.selectedVoteId === 'dyn') state.selectedVoteId = 'hold';
+          document.querySelectorAll('#ctrlBtnMode .ctrl-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (state.screen === 'vote') renderVoteScreen();
+          else renderResultScreen(false);
+        });
+      });
+
+      document.querySelectorAll('#ctrlSampleMode .ctrl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.sampleMode = btn.getAttribute('data-sample');
+          document.querySelectorAll('#ctrlSampleMode .ctrl-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (state.screen === 'vote') renderVoteScreen();
+          else renderResultScreen(false);
+          showToast(state.sampleMode === 'cold' ? '초기 콜드스타트 폴백 모드예요' : '활발한 표본 충분 모드예요');
+        });
+      });
+
+      $('btnToggleSpike').addEventListener('click', () => {
+        state.spikeEnabled = !state.spikeEnabled;
+        $('btnToggleSpike').classList.toggle('active', state.spikeEnabled);
+        $('btnToggleSpike').textContent = state.spikeEnabled ? '성남시 급상승 스파이크 ON' : '성남시 급상승 스파이크 OFF';
+        if (state.screen === 'result') renderResultScreen(false);
+        showToast(state.spikeEnabled ? '성남시 급상승 스파이크 적용됨!' : '스파이크 시뮬레이션 해제');
+      });
+
+      $('ctrlIpRegion').addEventListener('change', (e) => {
+        state.ipRegionId = e.target.value;
+        if (state.screen === 'result') renderResultScreen(false);
+        showToast(`IP 추정 지역: ${getRegionById(state.ipRegionId).name}`);
+      });
+
+      document.querySelectorAll('#ctrlScreen .ctrl-btn').forEach(btn => {
+        btn.addEventListener('click', () => goScreen(btn.getAttribute('data-go'), true));
+      });
+
+      $('btnResetCooldown').addEventListener('click', () => {
+        state.regionChangesUsed = 0;
+        saveState();
+        if (state.screen === 'result') renderResultScreen(false);
+        showToast('동네 변경 쿨다운을 초기화했어요');
+      });
+
+      $('btnResetAll').addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+        Object.assign(state, defaultState);
+        $('ctrlIpRegion').value = state.ipRegionId;
+        $('btnToggleSpike').classList.remove('active');
+        $('btnToggleSpike').textContent = '성남시 급상승 스파이크 OFF';
+        goScreen('vote', false);
+        showToast('시안 상태를 초기화했어요');
+      });
+
+      // 앱 내부 버튼 이벤트
+      $('btnTopBack').addEventListener('click', () => {
+        const openSheet = document.querySelector('.sheet-backdrop.open');
+        if (openSheet) return openSheet.classList.remove('open');
+        if (state.screen === 'result') goScreen('vote', false);
+        else showToast('첫 화면이에요');
+      });
+      $('btnTopInfo').addEventListener('click', () => $('infoSheet').classList.add('open'));
+      $('btnTopClose').addEventListener('click', () => showToast('앱인토스 닫기 버튼 (시뮬레이션)'));
+      $('btnOpenInfo').addEventListener('click', () => $('infoSheet').classList.add('open'));
+      $('btnCloseInfoSheet').addEventListener('click', () => $('infoSheet').classList.remove('open'));
+      $('btnConfirmInfo').addEventListener('click', () => $('infoSheet').classList.remove('open'));
+      $('btnReVote').addEventListener('click', () => goScreen('vote', false));
+      $('btnSkipReason').addEventListener('click', () => {
+        state.reasonSkipped = true;
+        renderResultScreen(false);
+      });
+
+      $('cityDetailBox').addEventListener('click', () => openCityDetailSheet(state.selectedCityId));
+      $('btnCloseCitySheet').addEventListener('click', () => $('citySheet').classList.remove('open'));
+      $('tabMapNational').addEventListener('click', () => {
+        state.mapView = 'national';
+        state.selectedCityId = 'seongnam';
+        renderResultScreen(false);
+      });
+      $('tabMapSeoul').addEventListener('click', () => {
+        state.mapView = 'seoul';
+        state.selectedCityId = (state.myRegionId && state.myRegionId.startsWith('s_')) ? state.myRegionId : 's_gangnam';
+        renderResultScreen(false);
+      });
+      $('btnMapBack').addEventListener('click', () => {
+        state.mapView = 'national';
+        state.selectedCityId = 'seoul';
+        renderResultScreen(false);
+      });
+
+      $('btnAcceptIp').addEventListener('click', () => applySelectRegion(state.ipRegionId, false));
+      $('btnOpenGpsSheet').addEventListener('click', () => $('gpsSheet').classList.add('open'));
+      $('btnCloseGpsSheet').addEventListener('click', () => $('gpsSheet').classList.remove('open'));
+      $('btnCancelGps').addEventListener('click', () => $('gpsSheet').classList.remove('open'));
+      $('btnConfirmGps').addEventListener('click', () => {
+        $('gpsSheet').classList.remove('open');
+        applySelectRegion(state.ipRegionId, true);
+      });
+
+      $('btnCloseMismatchSheet').addEventListener('click', () => $('ipMismatchSheet').classList.remove('open'));
+      $('btnMismatchUseIp').addEventListener('click', () => {
+        $('ipMismatchSheet').classList.remove('open');
+        applySelectRegion(state.ipRegionId, false);
+      });
+      $('btnMismatchProceed').addEventListener('click', () => {
+        $('ipMismatchSheet').classList.remove('open');
+        if (pendingRegionId) applySelectRegion(pendingRegionId, false);
+      });
+
+      $('regionSearchInput').addEventListener('input', (e) => {
+        const q = e.target.value.trim();
+        const list = $('autocompleteList');
+        if (!q) {
+          list.classList.remove('open');
+          list.innerHTML = '';
+          return;
+        }
+        const matched = ALL_REGIONS.filter(r => r.name.includes(q) || r.short.includes(q) || r.sido.includes(q)).slice(0, 8);
+        list.innerHTML = matched.length
+          ? matched.map(r => `<button type="button" class="autocomplete-item" data-id="${r.id}"><strong>${r.name}</strong><span style="font-size:11.5px; color:var(--text-caption);">${r.sido}</span></button>`).join('')
+          : `<div class="autocomplete-item" style="color:var(--text-caption); cursor:default;">검색 결과가 없어요</div>`;
+        list.classList.add('open');
+        list.querySelectorAll('button[data-id]').forEach(btn => {
+          btn.addEventListener('click', () => requestSelectRegion(btn.getAttribute('data-id'), false));
+        });
+      });
+
+      $('btnClearRegion').addEventListener('click', () => {
+        state.myRegionId = null;
+        state.isLocationVerified = false;
+        saveState();
+        renderResultScreen(false);
+        showToast('내 지역 설정을 해제했어요');
+      });
+
+      // 바텀시트 백드롭 클릭 닫기
+      document.querySelectorAll('.sheet-backdrop').forEach(bd => {
+        bd.addEventListener('click', (e) => {
+          if (e.target === bd) {
+            if (bd.id === 'cardSheet') closeCardSheet();
+            else bd.classList.remove('open');
+          }
+        });
+      });
+
+      // 캡처 카드 이벤트
+      $('btnOpenCard').addEventListener('click', openCardSheet);
+      $('btnCloseCardSheet').addEventListener('click', closeCardSheet);
+      $('btnCopyTextCta').addEventListener('click', () => copyTextSafe(buildShareSummaryText(computeSnapshot())));
+      $('btnCopyCardText').addEventListener('click', () => copyTextSafe(buildShareSummaryText(computeSnapshot())));
+
+      document.querySelectorAll('#cardSheet [data-ratio]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cardRatio = btn.getAttribute('data-ratio');
+          document.querySelectorAll('#cardSheet [data-ratio]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderShareCardCanvas();
+        });
+      });
+
+      document.querySelectorAll('#cardSheet [data-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cardTheme = btn.getAttribute('data-theme');
+          document.querySelectorAll('#cardSheet [data-theme]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderShareCardCanvas();
+        });
+      });
+
+      $('btnToggleLongPress').addEventListener('click', () => {
+        state.longPressMode = !state.longPressMode;
+        syncCardPreviewMode();
+      });
+
+      $('btnDownloadCard').addEventListener('click', () => {
+        const canvas = $('shareCardCanvas');
+        try {
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = `hyeonta-v2-${state.scenario}-${state.cardRatio.replace(':', 'x')}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('이미지를 저장했어요!');
+        } catch (e) {
+          state.longPressMode = true;
+          syncCardPreviewMode();
+          showToast('길게 눌러 저장 모드로 전환했어요');
+        }
+      });
+
+      // 초기 실행
+      renderVoteScreen();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if ($('cardSheet').classList.contains('open')) renderShareCardCanvas();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
